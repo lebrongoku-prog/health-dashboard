@@ -258,6 +258,20 @@ Wichtig: **`sw.js` immer mitcommitten** — sie löst den Cache-Refresh aus.
 - **Navigation:** `TAB_ORDER = ['overview','herz','schlaf','training']` (4 Tabs).
   Horizontaler Snap-Scroller (`#tab-container`). Hintergrund-Crossfade via `THEME_GRADIENTS`
   + zwei `bg-fade`-Layer.
+  **Ein Grössenwechsel wechselt NIE den Tab** (27.11.2026, nach Meldung: Schlaf quer →
+  hoch zeigte den Inhalt von Training auf violettem Hintergrund). Die Position ist
+  `Index × Breite`; beim Drehen ins schmalere Hochformat klemmt der Browser
+  `scrollLeft` auf das Maximum (= Training), das `scroll`-Ereignis zählte als Wisch, und
+  ein laufender Einrast-Zeitgeber rechnete mit dem Index der alten Breite.
+  `groesseGeaendert()` (in `initTabScrollSync`, ausgelöst von `resize`,
+  `orientationchange`, `ResizeObserver` und von jedem Scroll, bei dem sich die Breite
+  gegenüber dem letzten Ausrichten geändert hat — iOS kann den Scroll VOR `resize`
+  schicken) verwirft den Einrast-Zeitgeber, ignoriert 600 ms lang Scroll-Ereignisse und
+  setzt über `tabAusrichten()` Position, Tableiste, Farbe und Hintergrund aus
+  `currentScreen` — sofort, im nächsten Bild, nach 350 und nach 600 ms (die
+  Dreh-Animation liefert die Breite in Schritten). Geprüft (Prüfstand): Schlaf
+  812 → 375 → 812 bleibt Schlaf (`scrollLeft` 1624 → 750 → 1624), Wisch danach
+  wechselt normal.
 - **Übersicht (`pgOverview`):** Wochenbilanz (mit Tagesdetail) → Zielerreichung
   (seit 23.10.2026 statt Verlaufs-Chart, seit 04.11.2026 in der Standardansicht) →
   (ausgeklappt) Muster-Insights. Die frühere App-Karte am Ende liegt seit 06.09.2026 auf der

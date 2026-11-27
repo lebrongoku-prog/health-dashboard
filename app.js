@@ -5660,14 +5660,51 @@ function initTabScrollSync() {
   let ticking = false;
   let lastReported = currentScreen;
   let settleTimer = null;
+  // Groessenwechsel (Drehen Quer ↔ Hoch, 27.11.2026, nach Meldung): Die Tabs stehen
+  // nebeneinander, die Position ist `Index × Breite`. Aendert sich die Breite, stimmt
+  // `scrollLeft` nicht mehr — beim Drehen ins schmalere Hochformat klemmt der Browser
+  // ihn sogar auf das Maximum, also auf Training. Das loeste ein `scroll`-Ereignis aus,
+  // das wie ein Wisch gewertet wurde, und ein noch laufender Einrast-Zeitgeber rechnete
+  // mit dem Index aus der alten Breite. Ergebnis: Inhalt von Training, Farbe von Schlaf.
+  // Jetzt: Ein Groessenwechsel wechselt NIE den Tab. `currentScreen` bleibt, die
+  // Position wird daraus neu gesetzt — sofort, im naechsten Bild und nach dem Ende der
+  // Dreh-Animation von iOS (die Breite kommt dort in mehreren Schritten an). So lange
+  // zaehlt kein Scrollen als Wisch.
+  let breite = container.clientWidth;
+  let ausrichtenBis = 0;
+  let ausrichtenTimer = null;
+  function tabAusrichten() {
+    if (!TAB_ORDER.includes(currentScreen)) return;
+    breite = container.clientWidth;
+    if (breite <= 0) return;
+    const ziel = TAB_ORDER.indexOf(currentScreen) * breite;
+    if (Math.abs(container.scrollLeft - ziel) > 1) container.scrollLeft = ziel;
+    lastReported = currentScreen;
+    tableisteMarkieren(currentScreen);
+    themaSetzen(currentScreen);
+    _setStatusBarColor(currentScreen);
+    setTabBackgroundInstant(currentScreen);
+  }
+  function groesseGeaendert() {
+    ausrichtenBis = Date.now() + 600;
+    if (settleTimer) { clearTimeout(settleTimer); settleTimer = null; }
+    tabAusrichten();
+    requestAnimationFrame(tabAusrichten);
+    clearTimeout(ausrichtenTimer);
+    ausrichtenTimer = setTimeout(() => { tabAusrichten(); ausrichtenTimer = setTimeout(tabAusrichten, 250); }, 350);
+  }
   container.addEventListener('scroll', () => {
     if (_suppressScrollSync) return;
+    if (Date.now() < ausrichtenBis) return;
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
       const w = container.clientWidth;
       if (w <= 0) return;
+      // Breite anders als beim letzten Ausrichten → das Scrollen kommt vom
+      // Groessenwechsel (kann vor dem `resize`-Ereignis eintreffen), nicht vom Finger.
+      if (Math.abs(w - breite) > 1) { groesseGeaendert(); return; }
       // Hintergrund-Gradient fingergebunden an den Scroll-Fortschritt koppeln.
       updateBackgroundForSwipe(container.scrollLeft / w);
       const idx = Math.round(container.scrollLeft / w);
@@ -5688,6 +5725,9 @@ function initTabScrollSync() {
       }
       if (settleTimer) clearTimeout(settleTimer);
       settleTimer = setTimeout(() => {
+        settleTimer = null;
+        // Breite inzwischen anders → Index aus der alten Breite gilt nicht mehr.
+        if (Math.abs(container.clientWidth - w) > 1) { groesseGeaendert(); return; }
         const exact = clamped * w;
         if (Math.abs(container.scrollLeft - exact) > 1) {
           _suppressScrollSync = true;
@@ -5701,10 +5741,13 @@ function initTabScrollSync() {
       }, 90);
     });
   }, { passive: true });
-  window.addEventListener('resize', () => {
-    if (!TAB_ORDER.includes(currentScreen)) return;
-    showScreen(currentScreen);
-  });
+  window.addEventListener('resize', groesseGeaendert);
+  window.addEventListener('orientationchange', groesseGeaendert);
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      if (Math.abs(container.clientWidth - breite) > 1) groesseGeaendert();
+    }).observe(container);
+  }
 }
 
 // Auto-Hide der Bottom-Nav. Die Zeitleiste sitzt ueber der Tableiste und folgt ihr nach unten, wenn diese
