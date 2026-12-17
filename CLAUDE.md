@@ -34,6 +34,17 @@ Ohne Parameter läuft die App wie bisher allein.
 - **Transparenzmodus gemeinsam (hcc-v256):** eingebettet `GLAS_KEY = 'ft_glas'` (FitTracks Wert,
   gemeinsamer Speicher); Umschalten schickt 'glas' {stufe} an FitTrack und umgekehrt. Beim
   Empfang mit der ANGEZEIGTEN Stufe vergleichen (Klassen), nicht mit dem Speicher.
+- **Kartentitel über der Karte (hcc-v257, für beide Betriebsarten):** wie FitTracks Abschnitte
+  (v570). `_kartenTitelAussen` (nach `_tabNachbereiten` und per MutationObserver auf
+  `#tab-container`) legt jede `.chart-card`/`.rec-card`/`.pi-card`/`.ziel-woche` in einen
+  `.hcc-abschnitt` und VERSCHIEBT ihren Titel (`h3`, `.chart-head`, `.rec-title`, `.pi-head`)
+  in den `.hcc-abschnitt-kopf` darüber: Etikett-Grösse, fett, Grossbuchstaben, 0.8px, weiss,
+  Kopf → Karte 8px; Zeitraum/Bezug rechts in 75-%-Weiss ohne Pille. „Ziele“: Titel wird
+  KOPIERT, das Original bleibt unsichtbar im Raster (`titel-aussen`). Seitenbauer schreiben
+  ihre Titel weiter IN die Karte. Tipp auf den Titel blendet weiter die Diagrammwerte
+  (Selektor `.hcc-abschnitt-kopf h3`). Querformat-Regeln gelten für `.hcc-abschnitt` mit.
+- **Tableiste im Transparenzmodus (hcc-v257):** `html.glas #bottom-nav` 1:1 wie FitTrack
+  (12-%-Weiss, Linie 22 %, Symbole/Schrift 70 %, aktiv weiss).
 - **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),
   jeder Tabwechsel (Wisch an der 50-%-Schwelle oder Tableiste) blendet die Tableiste aus.
 - GEMESSEN (in FitTrack, Preset mobile, Prüfstand-Daten): Text 18 / Titel 19 / Tableiste 13 auf dem

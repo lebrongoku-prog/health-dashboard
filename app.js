@@ -5487,12 +5487,58 @@ function _zeitraumEinsetzen(name) {
   });
 }
 
+// ── KARTENTITEL ÜBER DER KARTE (17.12.2026, Leonard-Wunsch, wie FitTrack seit v570) ──
+// Jede Karte mit Titel steht in einem Abschnitt `.hcc-abschnitt`; der Titel (Grossbuchstaben,
+// fett, Etikett-Grösse, weiss) steht DARÜBER in `.hcc-abschnitt-kopf`, rechts daneben Zeitraum,
+// Bezugszeitraum oder ⓘ. Umgesetzt NACH dem Zeichnen (wie FitTracks `_alsAbschnitt`), damit
+// die Seitenbauer unverändert bleiben: Das Titel-Element wird verschoben (Ereignisse wie der
+// Tipp für die Datenbeschriftung hängen an der Delegation und laufen weiter). Bei „Ziele"
+// sitzt der Titel in der Rasterzeile der Wochentage — dort wird er KOPIERT und das Original
+// nur unsichtbar (`titel-aussen`), sonst verrutschten die Rasterzellen.
+// Läuft nach jedem Tab-Aufbau und über einen MutationObserver auch nach Teil-Neuzeichnungen
+// (Tagesdetail der Ziele, Aufklappen). Bereits umgebaute Karten werden übersprungen.
+function _kartenTitelAussen(root) {
+  root.querySelectorAll('.chart-card, .rec-card, .pi-card, .ziel-woche').forEach(karte => {
+    if (karte.parentElement && karte.parentElement.classList.contains('hcc-abschnitt')) return;
+    if (karte.closest('.overlay-screen')) return;
+    let titel = null, kopie = false;
+    if (karte.matches('.chart-card')) titel = karte.querySelector(':scope > .chart-head') || karte.querySelector(':scope > h3');
+    else if (karte.matches('.rec-card')) titel = karte.querySelector(':scope > .rec-title');
+    else if (karte.matches('.pi-card')) titel = karte.querySelector(':scope > .pi-head');
+    else { titel = karte.querySelector('.zw-titel'); kopie = true; }
+    if (!titel) return;
+    const abschnitt = document.createElement('div');
+    abschnitt.className = 'hcc-abschnitt';
+    const kopf = document.createElement('div');
+    kopf.className = 'hcc-abschnitt-kopf';
+    karte.before(abschnitt);
+    abschnitt.append(kopf, karte);
+    if (kopie) {
+      const h = document.createElement('h3');
+      h.textContent = titel.textContent;
+      kopf.append(h);
+      titel.classList.add('titel-aussen');
+    } else kopf.append(titel);
+  });
+}
+(() => {
+  const ziel = document.getElementById('tab-container');
+  if (!ziel || !window.MutationObserver) return;
+  let geplant = false;
+  new MutationObserver(() => {
+    if (geplant) return;
+    geplant = true;
+    queueMicrotask(() => { geplant = false; _kartenTitelAussen(ziel); });
+  }).observe(ziel, { childList: true, subtree: true });
+})();
+
 // Nach dem Aufbau eines Tabs: Zeitraum in die Karten, Balken animieren,
 // Pfeil-Zustand setzen und die Blickposition wiederherstellen.
 function _tabNachbereiten(name) {
   const screenEl = document.getElementById('screen-'+name);
   if (!screenEl) return;
   _zeitraumEinsetzen(name);
+  _kartenTitelAussen(screenEl);
   glasHtmlAnpassen(screenEl);
   balkenFuellen(name);
   updateNavUI();
@@ -5857,7 +5903,7 @@ function initScrollHideNav() {
   if (_tapContainer) _tapContainer.addEventListener('click', (e) => {
     // Alles, was selbst etwas auslöst, ausnehmen: Bedienelemente, Diagramme (Markierung),
     // Kartentitel (Datenbeschriftung) und Tooltip-Anker.
-    if (e.target.closest('button, a, input, select, textarea, label, canvas, .chart-card h3, [data-tag], ' + TT_TAP_SELECTOR)) return;
+    if (e.target.closest('button, a, input, select, textarea, label, canvas, .chart-card h3, .hcc-abschnitt-kopf h3, [data-tag], ' + TT_TAP_SELECTOR)) return;
     navAusblenden(nav, !nav.classList.contains('nav-hidden'));
   });
 }
@@ -6032,9 +6078,11 @@ document.body.addEventListener('click', (e) => {
   // Tipp auf den Kartentitel schaltet die Datenbeschriftungen ALLER Diagramme um.
   // „Zielerreichung" ist ausgenommen — es hat keinen Formatierer, `$werteFmt`
   // ist dort null und der Zweig greift gar nicht.
-  const _titel = t.closest('.chart-card h3');
+  // Seit 17.12.2026 steht der Titel über der Karte (`.hcc-abschnitt-kopf`) — beide Orte gelten.
+  const _titel = t.closest('.chart-card h3, .hcc-abschnitt-kopf h3');
   if (_titel && !t.closest(TT_TAP_SELECTOR) && !t.closest('button')) {
-    const _cv = _titel.closest('.chart-card').querySelector('canvas');
+    const _karte = _titel.closest('.chart-card') || _titel.closest('.hcc-abschnitt')?.querySelector('.chart-card');
+    const _cv = _karte && _karte.querySelector('canvas');
     const _ch = _cv && Chart.getChart(_cv);
     if (_ch && _ch.$werteFmt) {
       // Gilt für ALLE beschrifteten Diagramme der App (auf Wunsch, 04.11.2026). Geblendet
