@@ -1024,6 +1024,12 @@ function bereichSetzen(bereich) {
 
 // ── Helpers ────────────────────────────────────────────
 const MONAT_KURZ = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+// Tab Training (auf Wunsch, 17.12.2026): Monatsachsen ohne zweistelliges Jahr („Aug“ statt
+// „Aug 26“) – das Jahr steht oben rechts im Zeitraum. NICHT im Jahresvergleich: dort
+// unterscheidet das Jahr die Saeulen desselben Monats.
+function ohneJahr(labels, keyTyp) {
+  return keyTyp === 'monat' && !istYoY() ? labels.map(l => String(l).replace(/ \d{2}$/, '')) : labels;
+}
 function fmtM(ym) { if (!ym) return '—'; const [y,m] = ym.split('-').map(Number); return MONAT_KURZ[m-1]+' '+String(y).slice(-2); }
 
 // Wochen in einem Zeitraum – als Kommazahl. Ein Monat ist NICHT "vier Wochen":
@@ -4117,7 +4123,8 @@ async function pgTraining() {
   const minWeek=mittel(_woDur(woMinSplit.wkd));
   const minWknd=mittel(_woDur(woMinSplit.wknd));
 
-  const {labels:tL,keys:tKeys,keyTyp:tKeyTyp}=timeDim(D);
+  const {labels:_tLroh,keys:tKeys,keyTyp:tKeyTyp}=timeDim(D);
+  const tL=ohneJahr(_tLroh,tKeyTyp);
   // Zwei verschiedene Fragen, deshalb zwei Groessen:
   //
   // `_fensterWochen` — wie viele Wochen umfasst das ANGEZEIGTE FENSTER? Daraus wird
@@ -4243,7 +4250,7 @@ async function pgTraining() {
       ${gymKarte}
 
     <div class="chart-card">
-      <h3>Pace pro Training ${infoI('pace')}</h3>
+      <h3>Pace pro Training</h3>
       <div class="chart-legend">${hlLegende('c-tr-pace|oe','Ø','#EA580C')}</div>
       <div class="chart-wrap"><canvas id="c-tr-pace"></canvas></div>
       <!-- Die Durchschnittszeile (18.09.2026, auf Wunsch), aufgeklappt dazu der Median
@@ -4314,7 +4321,7 @@ async function pgTraining() {
         backgroundColor:c=>{const a=c.chart.chartArea; if(!a) return 'rgba(249,115,22,.12)';
           const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);
           g.addColorStop(0,'rgba(249,115,22,.22)'); g.addColorStop(1,'rgba(249,115,22,0)'); return g;},
-        borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#F97316',tension:.35,fill:true,spanGaps:true},
+        pointRadius:3,pointBackgroundColor:'#F97316',tension:.35,fill:true,spanGaps:true},
       ...oeDatensatz('c-gym-vol|oe', oeGymBalken, '#F97316', _balkenLabels.length)
     ]},options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,filter:nurMesswerte,callbacks:{
@@ -5175,14 +5182,15 @@ function _schlafInsightsBerechnen() {
 function vo2Abschnitt(D) {
   const v2r=D.filter(r=>r.vo2max!=null);
   const v2D=mittel(v2r,'vo2max');
-  const {labels:_v2tL,align:_v2tA,hasData:_v2tHD,keys:_v2Keys,keyTyp:_v2KeyTyp}=timeDim(D,true,true);
+  const {labels:_v2tLroh,align:_v2tA,hasData:_v2tHD,keys:_v2Keys,keyTyp:_v2KeyTyp}=timeDim(D,true,true);
+  const _v2tL=ohneJahr(_v2tLroh,_v2KeyTyp);
   const v2MaFull=_v2tA('vo2max');
 
   // Fusszeile: nur die Durchschnittszeile („Ø 1M" …) bzw. im Jahresvergleich die
   // Vorjahreszeilen.
   const html = `
     <div class="chart-card" style="margin-bottom:0">
-      <h3>VO₂max-Verlauf ${infoI('vo2max')}</h3>
+      <h3>VO₂max</h3>
       <div class="chart-legend">${hlLegende('c-vo2|ziel','Ziel','rgba(100,116,139,.55)')}${hlLegende('c-vo2|oe','Ø','#D97706')}</div>
       <div class="chart-wrap"><canvas id="c-vo2"></canvas></div>
       <div class="stats-list diagramm-fuss">

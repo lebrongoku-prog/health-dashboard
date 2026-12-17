@@ -71,6 +71,11 @@ Ohne Parameter läuft die App wie bisher allein.
   (Tag bei 7T/1M, Monat ab 3M, Jahr bei Y; Mittel der Einheiten, Schlüssel = Datumsanfang),
   Ø-Linie = `oePace` wie die Fußzeile. Karte „Ziele“: Wochenangabe („KW 51“/„vor 2 W“) als Kopie
   rechts im Abschnittskopf ohne Pille, Original `.zw-kw.titel-aussen` unsichtbar im Raster.
+- **hcc-v262 (17.12.2026, Leonard-Wünsche):** Tab Training: Monatsachsen ohne zweistelliges Jahr
+  (`ohneJahr(labels, keyTyp)`, nur `monat` und NICHT im Jahresvergleich), Jahr bleibt im Zeitraum
+  rechts im Kopf. Kein Infofeld mehr bei „Pace pro Training“ und „VO₂max“ (vorher „VO₂max-Verlauf“).
+  Linienstärke überall wie „Ruhepuls & HRV“: Datenlinien Chart.js-Standard 3px (Trainingsvolumen
+  hatte 2.5), Ø/Ziel 1.5px — neue Diagramme setzen `borderWidth` nicht.
 - **Tableiste im Transparenzmodus (hcc-v257):** `html.glas #bottom-nav` 1:1 wie FitTrack
   (12-%-Weiss, Linie 22 %, Symbole/Schrift 70 %, aktiv weiss).
 - **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),
