@@ -50,6 +50,15 @@ Ohne Parameter läuft die App wie bisher allein.
   mit ≤ 3 Zeichen („Ø", „HRV", „REM", Klasse `kurz`) nie. Einblicke (Training/Herz/Schlaf)
   ohne Zwischentitel („Rekorde seit …", „Muster", „Entwicklung" …): alle Karten in EINEM
   `.pi-grid`, Gruppenreihenfolge bleibt; `.eb-abschnitt`/`.eb-hinweis` entfernt.
+- **Trainingsvolumen aus FitTrack (hcc-v259, 17.12.2026, Leonard-Wunsch „nur kg“):** Karte
+  „Trainingsvolumen“ im Tab Training direkt unter „Laufstrecke“ (`c-gym-vol`, Farbe #C2410C).
+  `fitTrackGymTage()` liest FitTracks `ft_workouts`/`ft_exercises`/`ft_koerpergewicht` aus dem
+  gemeinsamen Speicher (nur lesen) und rechnet wie FitTracks `calcVolume` (unterstützte
+  Übungen: Körpergewicht − Unterstützung). Folgt der Zeitleiste wie die Laufstrecke (Spalte
+  `_gymKg` in `woRows`, zählt also nur Tage mit Health-Zeile), Fuß: Total, Ø pro Woche,
+  Ø pro Gym Session, Gym Sessions (+ Jahresvergleich). Ohne FitTrack-Daten (eigenständig
+  installiertes HCC) entfällt die Karte. `storage`-Ereignis auf `ft_workouts` → Tab Training
+  neu. `fmtVol` wie in FitTrack (ab 1000 kg Tonnen).
 - **Tableiste im Transparenzmodus (hcc-v257):** `html.glas #bottom-nav` 1:1 wie FitTrack
   (12-%-Weiss, Linie 22 %, Symbole/Schrift 70 %, aktiv weiss).
 - **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),

@@ -4018,6 +4018,60 @@ function pgSchlaf() {
   }
 }
 
+// ── Trainingsvolumen aus FitTrack (auf Wunsch, 17.12.2026) ────────────────────
+// FitTrack und HCC liegen auf demselben Ursprung und teilen den localStorage. Die Gym
+// Sessions stehen in `ft_workouts` – HCC liest sie NUR, schreibt nie. Gerechnet wird
+// 1:1 wie FitTracks `calcVolume`: Gewicht × Wiederholungen je Satz; bei Uebungen mit
+// Unterstuetzung (`ex.assisted`) die bewegte Last = Koerpergewicht der Session (`wo.bw`,
+// sonst `ft_koerpergewicht`) minus Unterstuetzung. Tag = lokaler Kalendertag von `startTs`.
+// Ohne FitTrack-Daten (eigenstaendig installiertes HCC hat einen eigenen Speicher) → null.
+function fitTrackGymTage() {
+  const lies = (k, leer) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : leer; } catch (e) { return leer; } };
+  const ws = lies('ft_workouts', []);
+  if (!Array.isArray(ws) || !ws.length) return null;
+  const unterstuetzt = new Set((lies('ft_exercises', []) || []).filter(e => e && e.assisted).map(e => e.id));
+  let bwRoh = localStorage.getItem('ft_koerpergewicht') || '';
+  try { bwRoh = JSON.parse(bwRoh); } catch (e) { /* Klartext */ }
+  const bwAktuell = parseFloat(String(bwRoh == null ? '' : bwRoh).replace(',', '.')) || 0;
+  const tage = {};
+  ws.forEach(w => {
+    if (!w || !w.startTs || !Array.isArray(w.exercises)) return;
+    const bw = w.bw > 0 ? w.bw : bwAktuell;
+    let kg = 0;
+    w.exercises.forEach(ex => {
+      if (!Array.isArray(ex.sets)) return;
+      const id = ex.exId || ex.id;
+      ex.sets.forEach(st => {
+        const g = parseFloat(String(st.weight == null ? '' : st.weight).replace(',', '.')) || 0;
+        const last = unterstuetzt.has(id) ? (bw > 0 ? Math.max(0, bw - g) : 0) : g;
+        kg += last * (parseInt(st.reps) || 0);
+      });
+    });
+    const d = new Date(w.startTs);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const t = tage[key] = tage[key] || { kg: 0, n: 0 };
+    t.kg += kg; t.n += 1;
+  });
+  return tage;
+}
+// Volumen wie in FitTrack: ab 1000 kg in Tonnen mit einer Nachkommastelle.
+function fmtVol(kg, inTonnen = Math.abs(kg) >= 1000) {
+  return inTonnen ? (kg / 1000).toFixed(1).replace('.0', '') + ' t' : Math.round(kg) + ' kg';
+}
+
+// Neue oder geaenderte Gym Session in FitTrack: Das `storage`-Ereignis kommt in jedem
+// ANDEREN Dokument desselben Ursprungs an – also im Rahmen der Health-Welt, waehrend
+// FitTrack schreibt. Dann den Tab Training neu aufbauen (die Health-Welt ist dabei nur
+// unsichtbar, nicht ausgeblendet – die Diagramme haben ihre volle Breite).
+let _gymNeuTimer = null;
+window.addEventListener('storage', e => {
+  if (!['ft_workouts', 'ft_exercises', 'ft_koerpergewicht'].includes(e.key)) return;
+  clearTimeout(_gymNeuTimer);
+  _gymNeuTimer = setTimeout(() => {
+    if (allData.length && workoutSheetReady && document.getElementById('screen-training')) _renderTab('training');
+  }, 400);
+});
+
 // ── Training ───────────────────────────────────────────
 async function pgTraining() {
   const D=filtered();
@@ -4082,12 +4136,14 @@ async function pgTraining() {
 
   // Workout-Werte je Health-Tag (alle Trainingsarten). Nicht auf Tage mit Workout
   // gefiltert – sonst fielen Indoor-Einheiten ohne Health-Zeile heraus.
+  const gymTage=fitTrackGymTage();
   const woRows=D.map(r=>{
     const w=workoutData[r.date];
     return {date:r.date, _woDurMin:w?.durationMin??null, _woDistKm:w?.distanceKm??null,
       // Zaehlt die EINHEITEN je Zeitraum – ein Tag mit zwei Einheiten zaehlt zweifach.
       _woAnzahl:w?(w.anzahl||1):null,
-      _woLaeufe:w?.laeufe??null};
+      _woLaeufe:w?.laeufe??null,
+      _gymKg:gymTage?.[r.date]?.kg??null, _gymN:gymTage?.[r.date]?.n??null};
   });
   const {alignSum:tASwo}=timeDim(woRows);
   // Gesamtwerte des dargestellten Zeitraums – Summe ueber alle Tage des Fensters,
@@ -4145,6 +4201,28 @@ async function pgTraining() {
 
   const hasAny=trainDates.length>0;
 
+  // Trainingsvolumen (FitTrack) – Reihe, Summen und Sessions je Saeule wie bei der Laufstrecke.
+  const _balkenGym = !gymTage ? null : _is1m ? tKeys.map(d=>gymTage[d]?.kg??null) : tASwo('_gymKg');
+  const gymKgGesamt = summe('_gymKg') || 0;
+  const gymNGesamt  = summe('_gymN') || 0;
+  const oeGymBalken = _balkenGym ? _oeBalken(_balkenGym) : null;
+  const gymNJeSaeule = key => !gymTage ? 0 : Object.keys(gymTage)
+    .filter(d => d.slice(0, key.length) === key && _healthDates.has(d))
+    .reduce((a, d) => a + gymTage[d].n, 0);
+  const gymKarte = !gymTage ? '' : `
+      <div class="chart-card">
+        <h3>Trainingsvolumen</h3>
+        <div class="chart-legend"><div class="cl-item"><span class="cl-dot" style="background:#C2410C"></span>${is7D()||timeRange==='1m'?'pro Tag':ist1Y()?'pro Jahr':'pro Monat'}</div>${hlLegende('c-gym-vol|oe','Ø','#C2410C')}</div>
+        <div class="chart-wrap"><canvas id="c-gym-vol"></canvas></div>
+        <div class="stats-list diagramm-fuss">
+          ${gymNGesamt ? `${statZeile('Total', fmtVol(gymKgGesamt))}
+          ${_fensterWochen ? statZeile('Ø pro Woche', fmtVol(gymKgGesamt/_fensterWochen)) : ''}
+          ${statZeile('Ø pro Gym Session', fmtVol(gymKgGesamt/gymNGesamt))}
+          ${statZeile('Gym Sessions', String(gymNGesamt))}` : statZeile('Gym Sessions', 'keine im Zeitraum')}
+          ${istYoY() ? yoyZeilen([{ werte: yoyWerte(D, r => gymTage[r.date]?.kg ?? null, 'summe') }], true) : ''}
+        </div>
+      </div>`;
+
   const noDataCard=`<div class="no-data">
     <strong>Keine Trainingsdaten gefunden</strong>
     Im aktuellen Zeitraum ist kein Eintrag im Workout-Sheet vorhanden.
@@ -4171,6 +4249,7 @@ async function pgTraining() {
           + (distWkndAvg!=null ? statZeile(`Ø Wochenende (Sa–So)`, `${zahl(distWkndAvg,1)} km`) : ''))}
         </div>
       </div>
+      ${gymKarte}
 
       <div class="chart-card">
         <h3>Trainingszeit</h3>
@@ -4282,6 +4361,29 @@ async function pgTraining() {
         }}}},
       scales:{x:achseX,y:{...achseY,
         ticks:{...achseY.ticks,callback:v=>v===0?'0':Math.round(v)+' km'}}}}});
+  }
+
+  // ── Trainingsvolumen (FitTrack) ──
+  if (_balkenGym) {
+    // Achse und Beschriftung in Tonnen, sobald eine Saeule 1000 kg erreicht – die Einheit
+    // gilt fuer die ganze Achse (wie FitTracks volAchsenWert).
+    const _inT = _balkenGym.some(v => v != null && v >= 1000);
+    zeichneDiagramm('c-gym-vol',{__keys:_balkenKeys,__keyTyp:_balkenKeyTyp,
+      __werteFmt:v=>v?(_inT?(v/1000).toFixed(1).replace('.0',''):String(Math.round(v))):'',
+      type:'bar',data:{labels:_balkenLabels,datasets:[
+      {label:'Trainingsvolumen',data:_balkenGym,backgroundColor:'rgba(194,65,12,.80)',borderRadius:BALKEN_RADIUS},
+      ...oeDatensatz('c-gym-vol|oe', oeGymBalken, '#C2410C', _balkenLabels.length)
+    ]},options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,filter:nurMesswerte,callbacks:{
+        label:ctx=>{
+          if(ctx.raw==null)return null;
+          const zeilen=[fmtVol(ctx.raw)];
+          const n=gymNJeSaeule(_balkenKeys[ctx.dataIndex]);
+          if(n>1)zeilen.push(`${n} Gym Sessions · Ø ${fmtVol(ctx.raw/n)}`);
+          return zeilen.length>1?zeilen:zeilen[0];
+        }}}},
+      scales:{x:achseX,y:{...achseY,
+        ticks:{...achseY.ticks,callback:v=>v===0?'0':fmtVol(v,_inT)}}}}});
   }
 
   // ── Pace pro Training ──
