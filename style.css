@@ -26,6 +26,21 @@
      schwacher Rest ueber dem Titel ist in Ordnung (FitTrack: 20 px, hier auf Wunsch
      5 px mehr). EINE Stelle zum Anpassen. */
   --schleier-t: 0px;
+  /* SCHRIFTSTUFEN WIE FITTRACK (17.12.2026, Leonard-Wunsch). Fünf Stufen, als Grösse AUF DEM
+     BILDSCHIRM: 13 Etikett · 15 Nebentext · 18 Text · 19 Kartentitel · 21 Betont — genau die
+     Werte von FitTrack. FitTrack läuft auf 115 %; eingebettet wird diese Seite mitvergrössert,
+     deshalb teilt `--skala` (1, eingebettet 1.15) die Werte wieder, und auf dem Bildschirm
+     steht in beiden Fällen dieselbe ganze Zahl. Zuordnung der bisherigen Stufen:
+     Caption .72rem → Etikett · Label .83rem → Nebentext · Body .94rem → Text ·
+     Title 1.1rem → Kartentitel · Grundschrift 15.4px → Text · Display L (KPI-Zahl) → 41.
+     Nicht umgestellt: Knöpfe mit Symbolen (.pg-act, Pfeile, .kpi-ico, .pi-icon, .info-i) und
+     die Zeitleiste (ihre Breiten sind auf die Schrift gerechnet), Chart.js-Schriften. */
+  --skala: 1;
+  --fs-etikett: calc(13px / var(--skala));
+  --fs-neben:   calc(15px / var(--skala));
+  --fs-text:    calc(18px / var(--skala));
+  --fs-titel:   calc(19px / var(--skala));
+  --fs-betont:  calc(21px / var(--skala));
   --bg: #F1F5F9;
   --card: #ffffff;
   --border: #E2E8F0;
@@ -79,7 +94,7 @@ body {
      background-attachment: fixed, das friert iOS ein). */
   min-height: 100vh;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
-  font-size: 15.4px;
+  font-size: var(--fs-text);
   background: transparent;
   color: var(--txt);
   display: flex;
@@ -135,7 +150,10 @@ body.theme-training   { --tab-color: #F97316; }
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-behavior: auto;
-  -webkit-overflow-scrolling: touch;
+  /* Wie FitTrack (17.12.2026, Leonard-Wunsch „Wischmechanik aus FitTrack"): OHNE Schwung.
+     `touch` liess iOS den Wisch nach dem Loslassen noch weitertragen; mit `auto` endet der
+     Zug mit dem Finger und es folgt nur das kurze Einrasten. Zurück: wieder `touch`. */
+  -webkit-overflow-scrolling: auto;
   scrollbar-width: none;
 }
 #tab-container::-webkit-scrollbar { display: none; }
@@ -283,7 +301,7 @@ body.einst-offen #zeitleiste { display: none; }
   stroke: currentColor; stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round;
 }
-.us-titel { font-size: 1.06rem; font-weight: 700; color: var(--txt); }
+.us-titel { font-size:var(--fs-titel); font-weight: 700; color: var(--txt); }
 .us-inhalt {
   flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
   padding: 12px calc(var(--safe-r) + 12px) calc(var(--safe-b) + 24px) calc(var(--safe-l) + 12px);
@@ -540,7 +558,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
   transition: stroke 0.15s;
 }
 .nav-btn span {
-  font-size: 11px; font-weight: 500;
+  font-size:var(--fs-etikett); font-weight: 500;
   color: var(--txt3); letter-spacing: 0.1px;
   transition: color 0.15s;
 }
@@ -556,14 +574,14 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
   align-items: center; justify-content: center;
   gap: 16px; padding: 24px; text-align: center;
 }
-.overlay-title { font-size: 1.32rem; font-weight: 700; color: var(--txt); }
-.overlay-sub { font-size: .94rem; color: var(--txt2); }
+.overlay-title { font-size:calc(25px / var(--skala)); font-weight: 700; color: var(--txt); }
+.overlay-sub { font-size:var(--fs-text); color: var(--txt2); }
 .btn-google {
   margin-top: 8px;
   padding: 12px 24px;
   background: #4285F4; color: #fff;
   border: none; border-radius: 8px;
-  font-size: 16.5px; font-weight: 600;
+  font-size:var(--fs-text); font-weight: 600;
   cursor: pointer; display: flex; align-items: center; gap: 8px;
 }
 .spin {
@@ -572,8 +590,8 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
   border-radius: 50%; animation: sp 1s linear infinite;
 }
 @keyframes sp { to { transform: rotate(360deg); } }
-.ld-txt { color: var(--txt2); font-size: 15.4px; }
-.err-msg { color: #EF4444; font-size: 15.4px; max-width: 480px; line-height: 1.5; }
+.ld-txt { color: var(--txt2); font-size: var(--fs-text); }
+.err-msg { color: #EF4444; font-size: var(--fs-text); max-width: 480px; line-height: 1.5; }
 
 /* ═══════════════════════════════════════════════════════════
    PRESERVED COMPONENT STYLES from previous version
@@ -586,17 +604,17 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .kpi-grid-1{grid-template-columns:1fr}
 .kpi{background:var(--card);border-radius:var(--r);padding:.65rem .7rem;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;cursor:default;border-top:3px solid transparent}
 .kpi-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem}
-.kpi-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--txt3)}
+.kpi-lbl{font-size:var(--fs-etikett);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--txt3)}
 .kpi-ico{font-size:1.11rem}
-.kpi-val{font-size:1.83rem;font-weight:800;letter-spacing:-.03em;line-height:1}
-.kpi-unit{font-size:.88rem;font-weight:500;color:var(--txt2);margin-left:.2rem}
-.kpi-delta{font-size:.74rem;font-weight:600;margin-top:.3rem}
+.kpi-val{font-size:calc(41px / var(--skala));font-weight:800;letter-spacing:-.03em;line-height:1}
+.kpi-unit{font-size:var(--fs-neben);font-weight:500;color:var(--txt2);margin-left:.2rem}
+.kpi-delta{font-size:var(--fs-neben);font-weight:600;margin-top:.3rem}
 .kpi-delta.pos{color:#10B981}.kpi-delta.neg{color:#EF4444}.kpi-delta.neu{color:var(--txt3)}
-.kpi-sub{font-size:.73rem;color:var(--txt3);margin-top:.2rem}
+.kpi-sub{font-size:var(--fs-neben);color:var(--txt3);margin-top:.2rem}
 
 /* Chart cards */
 .chart-card{background:var(--card);border-radius:var(--r);padding:.7rem .75rem;box-shadow:var(--shadow);margin-bottom:.7rem}
-.chart-card h3{font-size:.94rem;font-weight:700;margin-bottom:.4rem;display:flex;align-items:center;gap:.35rem;min-width:0;cursor:pointer}
+.chart-card h3{font-size:var(--fs-titel);font-weight:700;margin-bottom:.4rem;display:flex;align-items:center;gap:.35rem;min-width:0;cursor:pointer}
 /* `min-height` = eine Legendenzeile (Schriftgroesse .72rem x Zeilenhoehe 1.4 aus dem
    Type Scale). Sie haelt den Kopfbereich auch dort gleich hoch, wo ein Diagramm
    keine Legende braucht: der Schlaf-Score traegt dafuer eine LEERE `.chart-legend`.
@@ -608,7 +626,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .chart-card h3>.filter-titel{margin-left:auto;flex:0 0 auto}
 .filter-titel{display:flex;align-items:center;gap:.25rem;flex-wrap:nowrap}
 .filter-titel:empty{display:none}
-.cl-item{display:flex;align-items:center;gap:.28rem;font-size:.73rem;color:var(--txt2)}
+.cl-item{display:flex;align-items:center;gap:.28rem;font-size:var(--fs-etikett);color:var(--txt2)}
 .cl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .cl-line{width:14px;height:3px;border-radius:2px;flex-shrink:0}
 /* Gestrichelte Variante des Legendenstrichs – fuer Ø-Linien. Ihre Farbe kommt inline
@@ -676,7 +694,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .app-karte .stats-list{margin-bottom:.6rem}
 .update-btn{
   width:100%;min-height:42px;padding:.55rem .9rem;
-  font-family:inherit;font-size:.86rem;font-weight:700;
+  font-family:inherit;font-size:var(--fs-neben);font-weight:700;
   color:#fff;background:var(--tab-color,#0891B2);
   border:none;border-radius:10px;cursor:pointer;
 }
@@ -685,13 +703,13 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
    fuehrt opacity/transform mit, sonst sprang der Druckpunkt aus der button-Regel. */
 .update-btn{transition:background-color .25s ease, opacity .15s, transform .1s}
 .update-btn.ok{background:#10B981}
-.app-hinweis{font-size:.6rem;color:var(--txt3);line-height:1.45;margin-top:.4rem}
+.app-hinweis{font-size:var(--fs-etikett);color:var(--txt3);line-height:1.45;margin-top:.4rem}
 
 /* Bezugszeitraum-Etikett: markiert Kacheln, deren Zahlen NICHT dem Zeitfilter folgen.
    Bewusst zurückhaltend – es soll einordnen, nicht um Aufmerksamkeit konkurrieren. */
 .scope-badge{
   display:inline-block;flex:0 0 auto;
-  font-size:.64rem;font-weight:600;letter-spacing:.02em;text-transform:none;
+  font-size:var(--fs-etikett);font-weight:600;letter-spacing:.02em;text-transform:none;
   color:var(--txt3);background:var(--bg);
   border:1px solid var(--border);border-radius:999px;
   padding:.14rem .45rem;white-space:nowrap;line-height:1.4;
@@ -712,7 +730,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
    verschieben kann. position:fixed – die Koordinaten setzt _placeTooltip. */
 .info-tt{
   position:fixed;width:220px;max-width:calc(100vw - 24px);
-  background:#1E293B;color:#fff;font-size:.69rem;font-weight:500;font-style:normal;
+  background:#1E293B;color:#fff;font-size:var(--fs-etikett);font-weight:500;font-style:normal;
   line-height:1.45;padding:.5rem .65rem;border-radius:8px;
   box-shadow:0 6px 24px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.09);
   opacity:0;pointer-events:none;transition:opacity .15s;z-index:9999;
@@ -725,7 +743,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 
 /* Angezeigter Zeitraum im Kartentitel. Bleibt einzeilig – ein Umbruch zerreisst die
    Titelzeile. */
-.filter-titel .zeitraum-text{font-size:.73rem;font-weight:600;color:var(--txt2);white-space:nowrap;flex:0 0 auto}
+.filter-titel .zeitraum-text{font-size:var(--fs-etikett);font-weight:600;color:var(--txt2);white-space:nowrap;flex:0 0 auto}
 /* Zeitstrahl-Wisch bei Monatsbalken: waehrend des Ziehens steht hier der ZIELzeitraum,
    in der Tabfarbe – die hereinkommenden Monate sind da noch nicht gezeichnet. */
 .filter-titel .zeitraum-text.vorschau{color:var(--tab-color)}
@@ -741,8 +759,8 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .stats-list{display:flex;flex-direction:column;gap:.2rem}
 .stat-row{display:flex;justify-content:space-between;align-items:baseline;padding:.22rem 0;border-bottom:1px solid #F8FAFC}
 .stat-row:last-child{border:none}
-.stat-lbl{font-size:.75rem;color:var(--txt2)}
-.stat-val{font-size:.81rem;font-weight:700}
+.stat-lbl{font-size:var(--fs-neben);color:var(--txt2)}
+.stat-val{font-size:var(--fs-neben);font-weight:700}
 /* Fusszeile unter einem Diagramm. Der Wert ist genauso gesetzt wie sein Label:
    gleiches Grau, gleiche Schriftstaerke. Fett und Schwarz zogen den Blick staerker
    auf sich als das Diagramm darueber. Ausgenommen sind Werte mit eigener Aussage
@@ -759,8 +777,8 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .goal-row{display:flex;gap:.5rem;margin:.35rem 0;align-items:center}
 .goal-bar-bg{flex:1;height:7px;background:#F1F5F9;border-radius:4px;overflow:hidden}
 .goal-bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
-.goal-lbl{font-size:.74rem;color:var(--txt2);flex:0 0 118px;overflow:hidden}
-.goal-val{font-size:.74rem;font-weight:700;display:inline-grid;grid-template-columns:2rem 3.8rem;align-items:center;white-space:nowrap;vertical-align:middle}
+.goal-lbl{font-size:var(--fs-neben);color:var(--txt2);flex:0 0 118px;overflow:hidden}
+.goal-val{font-size:var(--fs-neben);font-weight:700;display:inline-grid;grid-template-columns:2rem 3.8rem;align-items:center;white-space:nowrap;vertical-align:middle}
 .goal-num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 
 /* Zweispaltige Einordnungs-/Verteilungs-Karten: Balken links, Werte (Fußnoten) rechts –
@@ -768,7 +786,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
    nebeneinander. Schrift in diesen Karten etwas kompakter, damit es aufs iPhone passt. */
 .chart-card.split2{display:grid;grid-template-columns:1fr 0.82fr;column-gap:.7rem;align-items:stretch}
 .chart-card.split2>h3,.chart-card.split2>p{grid-column:1 / -1}
-.chart-card.split2>.split2-sub{font-size:.79rem;color:var(--txt2);margin-bottom:.5rem}
+.chart-card.split2>.split2-sub{font-size:var(--fs-neben);color:var(--txt2);margin-bottom:.5rem}
 .chart-card.split2 .goal-lbl{flex:0 0 68px;white-space:nowrap}
 .chart-card.split2 .goal-val{grid-template-columns:1.4rem 2.4rem;column-gap:.3rem}
 
@@ -791,10 +809,10 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .chart-card.split2 .stat-val{white-space:nowrap;flex:0 0 auto}
 
 /* No-data / hints */
-.no-data{background:var(--card);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shadow);text-align:center;color:var(--txt3);font-size:.92rem;line-height:1.7;margin-bottom:.7rem}
+.no-data{background:var(--card);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shadow);text-align:center;color:var(--txt3);font-size:var(--fs-text);line-height:1.7;margin-bottom:.7rem}
 .no-data strong{color:var(--txt2);display:block;margin-bottom:.4rem}
-.field-hint{font-size:.73rem;background:#F8FAFC;border-radius:6px;padding:.5rem .7rem;margin-top:.6rem;text-align:left;color:var(--txt2);line-height:1.8}
-.field-hint code{font-family:monospace;font-size:.8rem;color:var(--accent);background:#EEF2FF;padding:.05rem .25rem;border-radius:3px}
+.field-hint{font-size:var(--fs-etikett);background:#F8FAFC;border-radius:6px;padding:.5rem .7rem;margin-top:.6rem;text-align:left;color:var(--txt2);line-height:1.8}
+.field-hint code{font-family:monospace;font-size:var(--fs-etikett);color:var(--accent);background:#EEF2FF;padding:.05rem .25rem;border-radius:3px}
 
 /* ── Ziele der Übersicht: Wochenbilanz (30.09.2026, auf Wunsch) ─────
    Normal- UND Transparenz-Modus wie jede andere Karte (auf Wunsch, 04.11.2026;
@@ -820,7 +838,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 /* Kopfzeile = Wochentag-Zeile (auf Wunsch, 04.11.2026): Titel in der Namensspalte,
    KW-Symbol in der Zahlenspalte – vorher stand beides in einer eigenen Zeile darüber,
    mit leerem Platz dazwischen. `--zw-kopf-h` ist dafür so hoch wie der Titel. */
-.zw-titel{margin:0;font-size:1.15rem;font-weight:700;color:var(--txt);white-space:nowrap}
+.zw-titel{margin:0;font-size:var(--fs-betont);font-weight:700;color:var(--txt);white-space:nowrap}
 .zw-kw{justify-self:end;white-space:nowrap}
 .ziel-woche .scope-badge{padding:.14rem .35rem}
 /* EIN Raster für Kopf und alle Zeilen: Name | 7 Tage | Zahl. Die Zeilenhöhen stehen
@@ -828,7 +846,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
    Kopfzeile das KW-Symbol – breit genug für „vor 10 W" (61 px); die Namensspalte
    (4.9rem) ist so breit wie „Ruhepuls" samt Abstand. */
 .zw-raster{--zw-spalten:4.9rem repeat(var(--zw-n,7),minmax(0,1fr)) 3.8rem;display:grid;grid-template-columns:var(--zw-spalten);
-  align-items:center;font-size:1rem;position:relative}
+  align-items:center;font-size:var(--fs-text);position:relative}
 .zw-woche{grid-template-rows:var(--zw-kopf-h) repeat(4,var(--zw-zeile-h))}
 /* Hinter dem Raster dieselben Spalten noch einmal (`.zw-spalten`): je Tag eine Fläche
    über alle Zeilen – Tippfläche (auch zwischen den Punkten) und Hervorhebung des
@@ -846,7 +864,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .zw-punkt i.an{background:var(--zw-an,var(--zw-gut))}   /* Kategoriefarbe der Zeile */
 .zw-punkt i.aus{background:var(--zw-aus)}
 .zw-punkt i.leer{background:var(--zw-leer)}
-.zw-tag{text-align:center;font-size:.72rem;font-weight:600;color:var(--txt2);white-space:nowrap;overflow:hidden}
+.zw-tag{text-align:center;font-size:var(--fs-etikett);font-weight:600;color:var(--txt2);white-space:nowrap;overflow:hidden}
 .zw-tag.gewaehlt{color:var(--txt);font-weight:800}
 /* Rückmeldung nur über Deckkraft – ein transform während :active bricht auf iOS die
    laufende Wischgeste ab (die Karte liegt im waagrecht scrollenden Tab-Bereich). */
@@ -858,39 +876,39 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .zw-spalte:focus-visible{outline:2px solid var(--txt2);outline-offset:-2px}
 /* Tagesdetail unter der Wochenbilanz (Tipp auf einen Tag). */
 .zt{padding:var(--zw-abstand);border-radius:12px;background:var(--zw-detail)}
-.zt-kopf{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.zt-kopf{font-size:var(--fs-text);font-weight:700;margin-bottom:.5rem}
 .zt-raster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem var(--zw-abstand)}
 .zt-zelle{display:flex;flex-direction:column;min-width:0}
-.zt-name{font-size:.72rem;font-weight:600;color:var(--txt2);white-space:nowrap}
-.zt-wert{font-size:1rem;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.zt-wert small{font-size:.72rem;font-weight:600;opacity:.7;margin-left:.15rem}
+.zt-name{font-size:var(--fs-etikett);font-weight:600;color:var(--txt2);white-space:nowrap}
+.zt-wert{font-size:var(--fs-text);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.zt-wert small{font-size:var(--fs-etikett);font-weight:600;opacity:.7;margin-left:.15rem}
 .zt-status.gut{color:var(--zw-gut)}
 .zt-status.offen{color:var(--zw-offen)}
 
 
 /* Recommendation Card */
 .rec-card{background:var(--card);border-radius:var(--r);padding:.9rem 1rem;box-shadow:var(--shadow);border-left:4px solid var(--rec-color,#0891B2);display:flex;flex-direction:column}
-.rec-status{display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .65rem;border-radius:999px;font-size:.8rem;font-weight:700;margin-bottom:.5rem}
-.rec-title{font-size:.9rem;font-weight:800;margin-bottom:.3rem}
-.rec-text{font-size:.77rem;color:var(--txt2);line-height:1.6;margin-bottom:.4rem}
+.rec-status{display:inline-flex;align-items:center;gap:.4rem;padding:.22rem .65rem;border-radius:999px;font-size:var(--fs-etikett);font-weight:700;margin-bottom:.5rem}
+.rec-title{font-size:var(--fs-titel);font-weight:800;margin-bottom:.3rem}
+.rec-text{font-size:var(--fs-neben);color:var(--txt2);line-height:1.6;margin-bottom:.4rem}
 
 /* Warning Card */
 .warn-card{background:var(--card);border-radius:var(--r);padding:.8rem 1rem;box-shadow:var(--shadow);margin-bottom:.7rem;border-left:4px solid #F97316;display:flex;gap:.7rem;align-items:flex-start}
-.warn-title{font-size:.88rem;font-weight:700;margin-bottom:.2rem}
-.warn-text{font-size:.8rem;color:var(--txt2);line-height:1.55}
+.warn-title{font-size:var(--fs-titel);font-weight:700;margin-bottom:.2rem}
+.warn-text{font-size:var(--fs-text);color:var(--txt2);line-height:1.55}
 .warn-signals{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}
-.warn-sig{font-size:.7rem;padding:.1rem .4rem;border-radius:999px;background:#FFF7ED;color:#C2410C;font-weight:600}
+.warn-sig{font-size:var(--fs-etikett);padding:.1rem .4rem;border-radius:999px;background:#FFF7ED;color:#C2410C;font-weight:600}
 
 /* Sleep Debt */
 .debt-bar-wrap{margin:.5rem 0}
 .debt-bar-bg{height:10px;border-radius:5px;background:#F1F5F9;overflow:hidden}
 .debt-bar-fill{height:100%;border-radius:5px;transition:width .5s ease}
 .debt-tt-wrap{position:relative;cursor:help}
-.debt-tt{position:fixed;background:#1E293B;color:#F1F5F9;border-radius:10px;padding:.7rem .9rem;font-size:.73rem;line-height:1.5;min-width:270px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:9999;opacity:0;pointer-events:none;transition:opacity .15s;border:1px solid rgba(255,255,255,.09)}
+.debt-tt{position:fixed;background:#1E293B;color:#F1F5F9;border-radius:10px;padding:.7rem .9rem;font-size:var(--fs-etikett);line-height:1.5;min-width:270px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:9999;opacity:0;pointer-events:none;transition:opacity .15s;border:1px solid rgba(255,255,255,.09)}
 .debt-tt.visible{opacity:1}
 .debt-tt::after{content:'';position:absolute;top:100%;left:var(--arrow-left,50%);transform:translateX(-50%);border:6px solid transparent;border-top-color:#1E293B}
-.debt-tt-title{font-size:.76rem;font-weight:700;margin-bottom:.45rem;border-bottom:1px solid rgba(255,255,255,.13);padding-bottom:.3rem;opacity:.9}
-.debt-tt-hd{display:grid;grid-template-columns:5.2rem 3.8rem 5rem;gap:.2rem;font-size:.68rem;opacity:.5;padding-bottom:.2rem;margin-bottom:.1rem}
+.debt-tt-title{font-size:var(--fs-etikett);font-weight:700;margin-bottom:.45rem;border-bottom:1px solid rgba(255,255,255,.13);padding-bottom:.3rem;opacity:.9}
+.debt-tt-hd{display:grid;grid-template-columns:5.2rem 3.8rem 5rem;gap:.2rem;font-size:var(--fs-etikett);opacity:.5;padding-bottom:.2rem;margin-bottom:.1rem}
 .debt-tt-row{display:grid;grid-template-columns:5.2rem 3.8rem 5rem;gap:.2rem;align-items:center;padding:.1rem 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .debt-tt-row:last-child{border:none}
 .debt-tt-date{color:rgba(241,245,249,.6)}
@@ -905,16 +923,16 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .pi-card{background:var(--card);border-radius:var(--r);padding:.75rem .85rem;box-shadow:var(--shadow);border-top:3px solid #E2E8F0}
 .pi-head{display:flex;align-items:center;gap:.4rem;margin-bottom:.35rem}
 .pi-icon{font-size:1.13rem;flex-shrink:0}
-.pi-conf{font-size:.7rem;font-weight:700;color:var(--txt2)}
-.pi-text{font-size:.75rem;color:var(--txt2);line-height:1.55}
+.pi-conf{font-size:var(--fs-etikett);font-weight:700;color:var(--txt2)}
+.pi-text{font-size:var(--fs-text);color:var(--txt2);line-height:1.55}
 /* Einblicke in Training (18.09.2026), Herz und Schlaf (19.09.2026): dieselben Karten
    wie „Muster & Zusammenhaenge", in vier Abschnitten. Die Abschnittstitel stehen auf
    dem Tab-Verlauf – der ist dunkel, deshalb Weiss. */
 .einblicke{margin-top:.9rem}
 .eb-abschnitt{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;
-  margin:.15rem .2rem .45rem;font-size:.72rem;font-weight:700;letter-spacing:.05em;
+  margin:.15rem .2rem .45rem;font-size:var(--fs-etikett);font-weight:700;letter-spacing:.05em;
   text-transform:uppercase;color:rgba(255,255,255,.92)}
-.eb-hinweis{font-size:.64rem;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.72)}
+.eb-hinweis{font-size:var(--fs-etikett);font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.72)}
 
 
 /* ═══════════════════════════════════════════════════════════
@@ -936,7 +954,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 
 /* Display L – große, plakative Zahlen */
 .kpi-val{
-  font-size: 2.2rem !important;
+  font-size:calc(41px / var(--skala));
   line-height: 1.1;
   letter-spacing: -.02em !important;
 }
@@ -952,7 +970,7 @@ h5,
 .rec-title,
 .warn-title,
 .pi-head{
-  font-size: 1.1rem !important;
+  font-size: var(--fs-titel) !important;
   line-height: 1.3;
 }
 
@@ -960,7 +978,7 @@ h5,
 .pi-text,
 .warn-text,
 .no-data{
-  font-size: .94rem !important;
+  font-size:var(--fs-text);
   line-height: 1.5;
 }
 
@@ -974,7 +992,7 @@ h5,
 .kpi-unit,
 .kpi-delta,
 .kpi-sub{
-  font-size: .83rem !important;
+  font-size:var(--fs-neben);
   line-height: 1.4;
 }
 
@@ -988,14 +1006,14 @@ h5,
 .rec-status,
 .warn-sig,
 .warn-signals{
-  font-size: .72rem !important;
+  font-size: var(--fs-etikett) !important;
   line-height: 1.4;
 }
 
 /* Bottom-Nav Tab-Labels bleiben klein – iOS-Tab-Konvention */
 #bottom-nav .nav-btn,
 #bottom-nav .nav-btn span {
-  font-size: 11px !important;
+  font-size: var(--fs-etikett) !important;
 }
 
 /* Chart.js Tooltips und Legenden rendern auf Canvas – CSS hat dort keinen Einfluss */
@@ -1177,14 +1195,14 @@ html.glas .screen .ziel-woche{--zw-gut:#34D399;--zw-offen:#FBBF24;--zw-aus:rgba(
   display:flex;align-items:center;gap:.6rem;
   padding:calc(var(--safe-t) + 8px) calc(var(--safe-r) + 12px) 8px calc(var(--safe-l) + 12px);
   background:#1E293B;color:#F1F5F9;
-  font-size:.75rem;line-height:1.35;
+  font-size:var(--fs-neben);line-height:1.35;
   box-shadow:0 2px 10px rgba(0,0,0,.22);
 }
 #hinweis-oben[hidden]{display:none}
 .hinweis-txt{flex:1 1 auto;min-width:0}
 .hinweis-akt{
   flex:0 0 auto;border:0;border-radius:999px;padding:.34rem .72rem;
-  background:#F1F5F9;color:#0F172A;font:inherit;font-size:.72rem;font-weight:700;
+  background:#F1F5F9;color:#0F172A;font:inherit;font-size:var(--fs-etikett);font-weight:700;
   cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;
 }
 /* Platz schaffen: die Leiste ist fixiert und wuerde sonst den Tab-Titel verdecken.
@@ -1203,3 +1221,33 @@ body.hinweis-an .screen{
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: .28s; }
 
+
+/* ═══ EINGEBETTET IN FITTRACK (17.12.2026) ═══
+   Siehe app.js „EINGEBETTET IN FITTRACK". FitTrack vergrössert den Rahmen auf 115 % →
+   Schriftstufen teilen durch 1.15; den Schleier-Abstand hat FitTrack seit v623 nicht mehr. */
+html.eingebettet { --skala: 1.15; --schleier-t: 0px; }
+/* Titelzeile 12px tiefer (oben 18 statt 6): Knöpfe und Weltschalter stehen damit genau dort, wo
+   sie in FitTrack stehen (26px unter dem Geräterand + Statusleiste) — beim Weltwechsel springt
+   nichts. Gemessen 17.12.2026: vorher 14 gegen 26. */
+html.eingebettet .pg-banner { padding-top: 18px; }
+html.eingebettet .welt-schalter { top: 18px; }
+/* Weltschalter mittig auf der Titelzeile der Übersicht — dieselben Masse wie in FitTrack
+   (Pille 18-%-Weiss, Radius 12, Höhe 38, Hälften 48 breit, Symbol 26). */
+.pg-banner { position: relative; }
+.welt-schalter {
+  position: absolute; left: 0; right: 0; top: 6px; margin: 0 auto; width: max-content;
+  display: flex; gap: 2px; padding: 2px; height: 38px; box-sizing: border-box;
+  border-radius: 12px; background: rgba(255,255,255,0.18); z-index: 1;
+}
+.welt-seg {
+  width: 48px; height: 100%; padding: 0; border: none; border-radius: 10px;
+  background: transparent; color: #fff; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+.welt-seg.an { background: #fff; color: #0C4A6E; cursor: default; }
+.welt-seg svg { width: 26px; height: 26px; display: block; }
+.welt-seg:not(.an):active { opacity: .6; }
+/* Auf Anmelde- und Fehlerseite (heller Grund) oben mittig, dunkel getönt statt weiss. */
+.overlay-screen .welt-schalter { position: absolute; top: calc(var(--safe-t) + 18px); background: rgba(15,23,42,.08); }
+.overlay-screen .welt-seg { color: #0C4A6E; }
+.overlay-screen .welt-seg.an { background: #0C4A6E; color: #fff; }

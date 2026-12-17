@@ -5,6 +5,34 @@ Persönliches Health-Dashboard als **PWA** (installierbar auf dem iPhone-Homescr
 Zeigt Schlaf, Herz (Ruhepuls/HRV), Schritte/Kalorien, Training und VO₂max aus
 Apple-Health-Daten. Läuft als statische Seite auf **GitHub Pages**. UI durchgehend **Deutsch**.
 
+## Eingebettet in FitTrack (seit 17.12.2026, `hcc-v255`, Etappe 1 der Fusion)
+FitTrack zeigt diese App als „Health-Welt“ in einem Rahmen (`/health-dashboard/?eingebettet=1`,
+gleicher Ursprung). Erkannt über `EINGEBETTET` (Rahmen + Parameter) → `html.eingebettet`.
+Ohne Parameter läuft die App wie bisher allein.
+- **Weltschalter** (`WELT_SCHALTER`, Hantel | EKG, EKG aktiv) mittig auf der Titelzeile der
+  Übersicht (`pgBanner`) und oben auf Anmelde- und Fehlerseite; Tipp auf die Hantel →
+  `zuFitTrack()`. Masse wie in FitTrack (Pille 102 × 38, 18-%-Weiss, Radius 12).
+- **Nachrichten** (`postMessage`, Feld `fittrack`, nur gleicher Ursprung und nur vom Elternfenster):
+  an FitTrack 'bereit' / 'welt' / 'token-anfrage'; von FitTrack 'safe' (Geräteränder →
+  `--safe-*` am <html>, im Rahmen liefert iOS 0) / 'token' (→ `g_token`/`g_expiry`, Neuladen) /
+  'token-fehler' (Text auf der Anmeldeseite).
+- **Anmeldung:** Google verweigert die Umleitung in einem Rahmen; `signIn()` fragt eingebettet
+  FitTrack ('token-anfrage'), das den Zugang mit SEINEM Client und demselben Recht
+  `spreadsheets.readonly` holt.
+- **115 %:** FitTrack läuft auf 115 %, der Rahmen wird mitvergrössert (die App sieht 326px statt
+  375px). `html.eingebettet` setzt `--skala: 1.15`, `--schleier-t: 0` und rückt die Titelzeile
+  12px tiefer (oben 18), damit Knöpfe und Schalter exakt dort stehen wie in FitTrack.
+- **Schriftstufen wie FitTrack (für beide Betriebsarten):** `--fs-etikett` 13 · `--fs-neben` 15 ·
+  `--fs-text` 18 · `--fs-titel` 19 · `--fs-betont` 21 als Bildschirmgrösse
+  (`calc(Npx / var(--skala))`). Caption → Etikett, Label → Nebentext, Body und Grundschrift →
+  Text, Title → Kartentitel, KPI-Zahl 41. Nicht umgestellt: Symbol-Knöpfe, Zeitleiste,
+  Chart.js. Neue Schriftgrössen nur noch über diese Stufen.
+- **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),
+  jeder Tabwechsel (Wisch an der 50-%-Schwelle oder Tableiste) blendet die Tableiste aus.
+- GEMESSEN (in FitTrack, Preset mobile, Prüfstand-Daten): Text 18 / Titel 19 / Tableiste 13 auf dem
+  Bildschirm, kein Überlauf in allen vier Tabs, Zeitleiste endet bei 318 von 326, Schalter bei
+  x 112 / y 26 wie in FitTrack. NICHT gesehen: iPhone.
+
 ## Tech-Stack
 - **Vanilla JS**, keine Frameworks, **kein Build-Step**. `app.js` ist eine große IIFE.
 - **Chart.js 4.5.0** via CDN (in `index.html`, `defer`).

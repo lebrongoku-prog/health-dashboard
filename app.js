@@ -1,3 +1,55 @@
+// ── EINGEBETTET IN FITTRACK (17.12.2026, Etappe 1 der Fusion) ──
+// FitTrack zeigt diese App als „Health-Welt" in einem Rahmen (`?eingebettet=1`, gleicher
+// Ursprung lebrongoku-prog.github.io). Dann gilt:
+//  • Anmeldung: Google verweigert die Umleitung in einem Rahmen. `signIn()` fragt den
+//    Zugang deshalb bei FitTrack an ('token-anfrage'); FitTrack holt ihn über seinen
+//    Laufdaten-Zugang (gleiches Recht „Tabellen lesen") und schickt ihn zurück.
+//  • Ränder: Im Rahmen liefert iOS für `env(safe-area-inset-*)` 0 — FitTrack schickt die
+//    echten Werte ('safe'), sie überschreiben `--safe-*` am <html>.
+//  • Darstellung: FitTrack läuft auf 115 % (Viewport), der Rahmen wird mitvergrößert.
+//    `html.eingebettet` setzt `--skala: 1.15`, damit die Schriftstufen auf dem
+//    Bildschirm dieselben Werte ergeben wie in FitTrack (siehe style.css „Schriftstufen").
+//  • In der Übersicht steht mittig der Weltschalter (`pgBanner`), Tipp auf die Hantel
+//    → zurück zu FitTrack ('welt').
+const EINGEBETTET = window.self !== window.top && new URLSearchParams(location.search).has('eingebettet');
+if (EINGEBETTET) document.documentElement.classList.add('eingebettet');
+function anFitTrack(d) { if (EINGEBETTET) window.parent.postMessage(d, location.origin); }
+function zuFitTrack() { anFitTrack({ fittrack: 'welt', ziel: 'fit' }); }
+if (EINGEBETTET) {
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== window.parent) return;
+    const d = e.data || {};
+    if (d.fittrack === 'safe') {
+      const s = document.documentElement.style;
+      s.setProperty('--safe-t', (+d.t || 0) + 'px'); s.setProperty('--safe-r', (+d.r || 0) + 'px');
+      s.setProperty('--safe-b', (+d.b || 0) + 'px'); s.setProperty('--safe-l', (+d.l || 0) + 'px');
+    } else if (d.fittrack === 'token' && d.token) {
+      try { localStorage.setItem('g_token', d.token); localStorage.setItem('g_expiry', String(d.gueltigBis || (Date.now() + 3300000))); } catch (_) {}
+      location.reload();
+    } else if (d.fittrack === 'token-fehler') {
+      const sub = document.querySelector('#login-screen .overlay-sub');
+      if (sub) sub.textContent = 'Anmeldung nicht möglich: ' + (d.meldung || 'unbekannt');
+    }
+  });
+  anFitTrack({ fittrack: 'bereit' });
+}
+
+// Weltschalter (dieselbe Pille wie in FitTrack, hier mit dem EKG aktiv). Steht mittig in der
+// Titelzeile der Übersicht (`pgBanner`) und — damit man nie festsitzt — oben auf der
+// Anmelde- und der Fehlerseite.
+const WELT_SCHALTER = `<div class="welt-schalter" role="group" aria-label="Bereich wählen">`
+  + `<button type="button" class="welt-seg" data-welt="fit" aria-pressed="false" aria-label="Training (FitTrack)"><svg viewBox="150 360 724 300" aria-hidden="true"><g fill="currentColor"><rect x="320" y="481" width="384" height="62" rx="14"/><rect x="240" y="411" width="84" height="202" rx="22"/><rect x="178" y="391" width="60" height="242" rx="22"/><rect x="700" y="411" width="84" height="202" rx="22"/><rect x="786" y="391" width="60" height="242" rx="22"/></g></svg></button>`
+  + `<button type="button" class="welt-seg an" aria-pressed="true" aria-label="Gesundheit (Health Command Center)"><svg viewBox="130 320 760 440" aria-hidden="true"><polyline points="161,541 336,541 424,351 527,731 614,541 863,541" fill="none" stroke="currentColor" stroke-width="80" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
+document.body.addEventListener('click', (e) => {
+  if (e.target.closest('.welt-seg[data-welt="fit"]')) zuFitTrack();
+});
+if (EINGEBETTET) {
+  ['login-screen', 'err-screen'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.insertAdjacentHTML('afterbegin', WELT_SCHALTER);
+  });
+}
+
 // ── GitHub Pages – OAuth2 + Sheets API (wie Tesla Dashboard) ──
 const CLIENT_ID        = '185114707171-tto1teeec25d9sgkeobme666ndpdip7k.apps.googleusercontent.com';
 const REDIRECT_URI     = 'https://lebrongoku-prog.github.io/health-dashboard/';
@@ -28,6 +80,7 @@ let accessToken = null, tokenExpiry = 0;
 const SCOPE_LESEN = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 
 function signIn() {
+  if (EINGEBETTET) { anFitTrack({ fittrack: 'token-anfrage' }); return; }
   location.href = 'https://accounts.google.com/o/oauth2/v2/auth'
     + '?client_id='    + encodeURIComponent(CLIENT_ID)
     + '&redirect_uri=' + encodeURIComponent(REDIRECT_URI)
@@ -3821,7 +3874,7 @@ function pgSchlaf() {
           ${statZeile(`Summe über ${sleepDebt.nDays} Nächte`, schuldText(sleepDebt.total), schuldFarbe(sleepDebt.total))}
         </div>
         <div class="debt-bar-wrap">
-          ${sleepDebt.perNight!=null?`<div style="font-size:.66rem;color:var(--txt3);margin-bottom:.3rem">${debtLvl.label} · Balken voll bei Ø ${alsStdMin(SLEEP_DEBT_FULL_BAR_H)} Defizit pro Nacht</div>
+          ${sleepDebt.perNight!=null?`<div style="font-size:var(--fs-etikett);color:var(--txt3);margin-bottom:.3rem">${debtLvl.label} · Balken voll bei Ø ${alsStdMin(SLEEP_DEBT_FULL_BAR_H)} Defizit pro Nacht</div>
           <div class="debt-tt-wrap" tabindex="0" role="button" aria-label="Zusammensetzung der Schlafschuld anzeigen">
             <div class="debt-bar-bg"><div class="debt-bar-fill" style="width:${Math.min(100,Math.max(0,(sleepDebt.perNight/SLEEP_DEBT_FULL_BAR_H)*100))}%;background:${debtLvl.color}"></div></div>
             <div class="debt-tt">
@@ -5148,7 +5201,10 @@ function pgBanner(title){
     : '';
   // Statt des Namens das Symbol der Tableiste, 20 % grösser (`.pg-banner-symbol`); der
   // Name bleibt als Überschrift für Screenreader (`aria-label`).
-  return`<div class="pg-banner"><div class="pg-banner-txt"><h1 class="pg-banner-symbol" aria-label="${title}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_SYMBOL[title] || ''}</svg></h1></div><div class="pg-banner-actions">${einst}${glas}</div></div>`;
+  // Eingebettet in FitTrack: mittig der Weltschalter (gleiche Pille wie in FitTrack, hier mit
+  // dem EKG aktiv). Nur in der Übersicht — wie dort.
+  const welt = (EINGEBETTET && _currentRenderingTab === 'overview') ? WELT_SCHALTER : '';
+  return`<div class="pg-banner">${welt}<div class="pg-banner-txt"><h1 class="pg-banner-symbol" aria-label="${title}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_SYMBOL[title] || ''}</svg></h1></div><div class="pg-banner-actions">${einst}${glas}</div></div>`;
 }
 // ═══════════════════════════════════════════════════════════
 // Tab-Navigation: horizontaler Snap-Scroller + Bottom-Nav
@@ -5627,6 +5683,8 @@ function _applyTabState(name) {
 // Programmatischer Tab-Wechsel (Klick auf Bottom-Nav-Button)
 function showScreen(name) {
   if (!TAB_ORDER.includes(name)) return;
+  // Wie FitTrack: ein Tabwechsel (hier per Tableiste) blendet die Tableiste aus.
+  if (name !== currentScreen) navAusblenden(document.getElementById('bottom-nav'), true);
   currentScreen = name;
   const container = document.getElementById('tab-container');
   if (container) {
@@ -5721,6 +5779,9 @@ function initTabScrollSync() {
         // Leiste" aus dem body-Handler, die Tableiste liegt ausserhalb von
         // `#zeitleiste`. Beide Wege enden damit im selben Zustand.
         zeitleistePassiv(true);
+        // Wie FitTrack (17.12.2026, Leonard-Wunsch „Wischmechanik aus FitTrack"): Jeder
+        // Tabwechsel blendet die Tableiste aus — hier an der 50-%-Schwelle des Wischs.
+        navAusblenden(document.getElementById('bottom-nav'), true);
         lastReported = name;
       }
       if (settleTimer) clearTimeout(settleTimer);
