@@ -43,6 +43,13 @@ Ohne Parameter läuft die App wie bisher allein.
   KOPIERT, das Original bleibt unsichtbar im Raster (`titel-aussen`). Seitenbauer schreiben
   ihre Titel weiter IN die Karte. Tipp auf den Titel blendet weiter die Diagrammwerte
   (Selektor `.hcc-abschnitt-kopf h3`). Querformat-Regeln gelten für `.hcc-abschnitt` mit.
+- **Legende im Kopf, keine Zwischentitel (hcc-v258, Leonard-Wunsch):** `_kartenTitelAussen`
+  verschiebt auch `.chart-legend` in den Kopf, direkt rechts neben den Titel; Zeitraum/Bezug
+  (`.filter-titel`, `.scope-badge`) ganz rechts (`_zeitraumEinsetzen` schreibt dorthin).
+  Fehlt Platz, kürzen sich die Legendentexte („…", notfalls bis auf den Farbpunkt); Einträge
+  mit ≤ 3 Zeichen („Ø", „HRV", „REM", Klasse `kurz`) nie. Einblicke (Training/Herz/Schlaf)
+  ohne Zwischentitel („Rekorde seit …", „Muster", „Entwicklung" …): alle Karten in EINEM
+  `.pi-grid`, Gruppenreihenfolge bleibt; `.eb-abschnitt`/`.eb-hinweis` entfernt.
 - **Tableiste im Transparenzmodus (hcc-v257):** `html.glas #bottom-nav` 1:1 wie FitTrack
   (12-%-Weiss, Linie 22 %, Symbole/Schrift 70 %, aktiv weiss).
 - **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),

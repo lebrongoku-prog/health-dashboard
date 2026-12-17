@@ -4692,9 +4692,11 @@ function _trainingsInsightsBerechnen() {
 // liefe doppelt.
 function einblickeHTML(abschnitte, klapp) {
   if (!abschnitte.length) return '';
-  return `<div class="einblicke${klapp ? ' ausklapp-teil' : ''}">` + abschnitte.map(a =>
-    `<div class="eb-abschnitt"><span>${a.titel}</span>${a.hinweis ? `<span class="eb-hinweis">${a.hinweis}</span>` : ''}</div>`
-    + `<div class="pi-grid">${a.karten.map(insightKarte).join('')}</div>`).join('') + `</div>`;
+  // Seit 17.12.2026 OHNE Zwischentitel („Rekorde seit …", „Muster", „Entwicklung" …,
+  // Leonard-Wunsch): nur noch Kartentitel. Die Gruppen bleiben in ihrer Reihenfolge,
+  // stehen aber in EINEM Raster hintereinander.
+  return `<div class="einblicke${klapp ? ' ausklapp-teil' : ''}"><div class="pi-grid">`
+    + abschnitte.map(a => a.karten.map(insightKarte).join('')).join('') + `</div></div>`;
 }
 
 // ── Einblicke in Herz und Schlaf (auf Wunsch, 19.09.2026) ──────────────────
@@ -5481,8 +5483,11 @@ function _zeitraumEinsetzen(name) {
   if (!screenEl) return;
   screenEl.querySelectorAll('.chart-card').forEach(card => {
     if (!card.querySelector('canvas')) return;         // nur echte Diagramm-Karten
-    if (card.querySelector('.filter-titel')) return;   // nicht doppelt einsetzen
-    const titel = card.querySelector(':scope > .chart-head') || card.querySelector(':scope > h3');
+    // Steht der Titel schon über der Karte (`_kartenTitelAussen`), kommt der Zeitraum dorthin.
+    const kopf = card.parentElement && card.parentElement.classList.contains('hcc-abschnitt')
+      ? card.parentElement.querySelector(':scope > .hcc-abschnitt-kopf') : null;
+    if ((kopf || card).querySelector('.filter-titel')) return;   // nicht doppelt einsetzen
+    const titel = kopf || card.querySelector(':scope > .chart-head') || card.querySelector(':scope > h3');
     if (titel) titel.insertAdjacentHTML('beforeend', filterTitelTeil());
   });
 }
@@ -5519,6 +5524,16 @@ function _kartenTitelAussen(root) {
       kopf.append(h);
       titel.classList.add('titel-aussen');
     } else kopf.append(titel);
+    // Legende rechts neben den Titel (17.12.2026, Leonard-Wunsch), Zeitraum bzw. Bezug
+    // ganz nach rechts. Reicht der Platz nicht, kürzt die CSS die Legendentexte („…").
+    const legende = karte.matches('.chart-card') && karte.querySelector(':scope > .chart-legend');
+    if (legende) {
+      kopf.append(legende);
+      // Kurze Einträge („Ø", „HRV", „REM") werden nie gekürzt — sie verlören sonst ihren Sinn.
+      legende.querySelectorAll('.cl-item').forEach(i => i.classList.toggle('kurz', i.textContent.trim().length <= 3));
+    }
+    kopf.querySelectorAll(':scope > :is(h3, .chart-head, .rec-title, .pi-head) :is(.filter-titel, .scope-badge)')
+      .forEach(el => kopf.append(el));
   });
 }
 (() => {

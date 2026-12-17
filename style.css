@@ -931,13 +931,8 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .pi-conf{font-size:var(--fs-etikett);font-weight:700;color:var(--txt2)}
 .pi-text{font-size:var(--fs-text);color:var(--txt2);line-height:1.55}
 /* Einblicke in Training (18.09.2026), Herz und Schlaf (19.09.2026): dieselben Karten
-   wie „Muster & Zusammenhaenge", in vier Abschnitten. Die Abschnittstitel stehen auf
-   dem Tab-Verlauf – der ist dunkel, deshalb Weiss. */
+   wie „Muster & Zusammenhaenge". Seit 17.12.2026 ohne Zwischentitel (nur Kartentitel). */
 .einblicke{margin-top:.9rem}
-.eb-abschnitt{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;
-  margin:.15rem .2rem .45rem;font-size:var(--fs-etikett);font-weight:700;letter-spacing:.05em;
-  text-transform:uppercase;color:rgba(255,255,255,.92)}
-.eb-hinweis{font-size:var(--fs-etikett);font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.72)}
 
 
 /* ═══════════════════════════════════════════════════════════
@@ -1270,19 +1265,35 @@ html.eingebettet .welt-schalter { top: 18px; }
 .two-col-eq > .hcc-abschnitt, .pi-grid > .hcc-abschnitt { margin-bottom: 0; }
 .hcc-abschnitt > :is(.chart-card, .rec-card, .pi-card, .ziel-woche) { margin: 0; }
 .hcc-abschnitt-kopf {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 4px 8px; min-height: 15px; margin: 0 2px 8px;
+  display: flex; align-items: center; flex-wrap: nowrap;
+  gap: 8px; min-height: 15px; margin: 0 2px 8px;
 }
+/* Titel behält seine Länge; Legende füllt den Platz dahinter und kürzt sich; Zeitraum rechts. */
 .hcc-abschnitt-kopf > :is(h3, .chart-head, .rec-title, .pi-head) {
-  flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; display: flex; align-items: center;
+  flex: 0 0 auto; max-width: 100%; margin: 0; padding: 0; display: flex; align-items: center;
   gap: .35rem; flex-wrap: wrap; background: none; border: none;
 }
+.hcc-abschnitt-kopf > :is(.filter-titel, .scope-badge) { flex: 0 0 auto; margin-left: auto; }
+.hcc-abschnitt-kopf > .chart-legend {
+  flex: 1 1 0; min-width: 0; display: flex; flex-wrap: nowrap; gap: 5px; margin: 0; min-height: 0;
+}
+.hcc-abschnitt-kopf > .chart-legend:empty { display: none; }
+.hcc-abschnitt-kopf > .chart-legend:not(:empty) + :is(.filter-titel, .scope-badge) { margin-left: 0; }
+/* Ohne Legende (Einordnung, Schlafschuld …) darf ein langer Bezug in eine zweite Zeile rutschen. */
+.hcc-abschnitt-kopf:not(:has(> .chart-legend:not(:empty))) { flex-wrap: wrap; row-gap: 4px; }
+.hcc-abschnitt-kopf .cl-item {
+  display: block; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; min-width: 8px; font-size: var(--fs-etikett) !important; font-weight: 600;
+  line-height: 1.3; color: rgba(255,255,255,.85) !important; text-transform: none; letter-spacing: 0;
+}
+.hcc-abschnitt-kopf .cl-item.kurz { flex-shrink: 0; }
+.hcc-abschnitt-kopf .cl-item > :is(.cl-dot, .cl-line) { display: inline-block; vertical-align: middle; margin: -2px 4px 0 0; }
+.hcc-abschnitt-kopf .hl-schalter.aus .cl-line { background: rgba(255,255,255,.5) !important; color: rgba(255,255,255,.5) !important; }
 .hcc-abschnitt-kopf :is(h3, .rec-title, .pi-head, .pi-conf) {
   font-size: var(--fs-etikett) !important; font-weight: 700; text-transform: uppercase;
   letter-spacing: .8px; line-height: 1.3 !important; color: #fff;
 }
 .hcc-abschnitt-kopf .pi-icon { font-size: var(--fs-etikett); line-height: 1; }
-.hcc-abschnitt-kopf :is(.filter-titel, .scope-badge) { margin-left: auto; }
 .hcc-abschnitt-kopf :is(.zeitraum-text, .scope-badge) {
   font-size: var(--fs-etikett) !important; font-weight: 700; color: rgba(255,255,255,.75) !important;
   text-transform: none; letter-spacing: 0; background: none !important; border: none !important;
