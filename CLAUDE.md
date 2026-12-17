@@ -76,6 +76,9 @@ Ohne Parameter läuft die App wie bisher allein.
   rechts im Kopf. Kein Infofeld mehr bei „Pace pro Training“ und „VO₂max“ (vorher „VO₂max-Verlauf“).
   Linienstärke überall wie „Ruhepuls & HRV“: Datenlinien Chart.js-Standard 3px (Trainingsvolumen
   hatte 2.5), Ø/Ziel 1.5px — neue Diagramme setzen `borderWidth` nicht.
+- **hcc-v264 (17.12.2026):** Service Worker löscht beim Aktivieren nur noch eigene Caches
+  (`hcc-…`). FitTrack teilt den Ursprung und damit Cache Storage; vorher löschte HCC FitTracks
+  Cache (FitTrack zeigte „App-Version unbekannt“). FitTrack ebenso seit v631.
 - **hcc-v263 (17.12.2026, Leonard-Wunsch):** Zeitleiste in der Form von FitTracks Seitenschalter:
   Heute, Pfeile, Pille, Ausklapp-Knopf und die aufklappbare Auswahl mit 12px Ecken (vorher
   Kapseln bzw. 18px), Chips der Auswahl (Bereiche, YoY, Jahre) 9px wie `.seg-btn`.

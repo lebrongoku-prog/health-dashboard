@@ -7,7 +7,7 @@
 //    'hcc-v1' → 'hcc-v2' → 'hcc-v3' …
 // ═══════════════════════════════════════════════════════════
 
-const CACHE = 'hcc-v263';
+const CACHE = 'hcc-v264';
 
 // Lokale Shell-Assets, die vorab gecacht werden
 const ASSETS = [
@@ -53,7 +53,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('hcc-') && k !== CACHE).map(k => caches.delete(k))))  // nur eigene löschen: FitTrack teilt den Ursprung (17.12.2026)
       .then(() => self.clients.claim())
   );
 });
