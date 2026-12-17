@@ -3225,8 +3225,7 @@ function pgHerz() {
             { werte: yoyWerte(D, r => r.hrv,    'mittel'), richtung: ZIELE.hrv.richtung }]) : ''}
         ${istYoY() ? '' : statZeile(oeLabel('pro Tag'), `${hrD!=null?zahl(hrD,0)+' bpm':'—'} | ${hvD!=null?zahl(hvD,0)+' ms':'—'}`)}
         ${istYoY() ? '' : fussMehr('herz',
-          statZeile(medianLabel('pro Tag'), `${(m => m!=null?zahl(m,0)+' bpm':'—')(median(hrf.map(r=>r.restHR)))} | ${(m => m!=null?zahl(m,0)+' ms':'—')(median(hvf.map(r=>r.hrv)))}`)
-        + statZeile(`Ø Wochentag (Mo–Fr)`, `${hrWeek!=null?zahl(hrWeek,0)+' bpm':'—'} | ${hvWeek!=null?zahl(hvWeek,0)+' ms':'—'}`)
+          statZeile(`Ø Wochentag (Mo–Fr)`, `${hrWeek!=null?zahl(hrWeek,0)+' bpm':'—'} | ${hvWeek!=null?zahl(hvWeek,0)+' ms':'—'}`)
         + statZeile(`Ø Wochenende (Sa–So)`, `${hrWknd!=null?zahl(hrWknd,0)+' bpm':'—'} | ${hvWknd!=null?zahl(hvWknd,0)+' ms':'—'}`))}
       </div>
     </div>
@@ -3837,8 +3836,7 @@ function pgSchlaf() {
           ${istYoY() ? yoyZeilen([{ werte: yoyWerte(D, r => r.sleepTotal, 'mittel'), richtung: ZIELE.sleepTotal.richtung }]) : ''}
           ${istYoY() ? '' : statZeile(oeLabel('pro Nacht'), `${slD!=null?alsStdMin(slD):'—'}`)}
           ${istYoY() ? '' : fussMehr('schlaf',
-            (slRows.length ? statZeile(medianLabel('pro Nacht'), alsStdMin(median(slRows.map(r=>r.sleepTotal)))) : '')
-          + statZeile(`Ø Wochentag (Mo–Fr)`, `${slWeek!=null?alsStdMin(slWeek):'—'}`)
+            statZeile(`Ø Wochentag (Mo–Fr)`, `${slWeek!=null?alsStdMin(slWeek):'—'}`)
           + statZeile(`Ø Wochenende (Sa–So)`, `${slWknd!=null?alsStdMin(slWknd):'—'}`))}
         </div>`:''}
       </div>
@@ -4194,11 +4192,6 @@ async function pgTraining() {
   const oeStrBalken  = _oeBalken(_balkenStr);
   // Ø-Pace: ebenfalls der Wert der Ø-Linie – Mittel ueber die Einheiten.
   const oePace = mittelArr(trendPace);
-  // Median der Strecke je LAUF (Einheit mit Strecke), nicht je Tag – zwei Läufe am
-  // selben Tag zählen einzeln, wie bei „Ø pro Lauf".
-  const medianLauf = median(trainDates.flatMap(d => (workoutData[d]?.einheiten || [])
-    .filter(e => e.strecke > 0).map(e => e.strecke)));
-
   const hasAny=trainDates.length>0;
 
   // Trainingsvolumen (FitTrack) – Reihe, Summen und Sessions je Saeule wie bei der Laufstrecke.
@@ -4212,7 +4205,7 @@ async function pgTraining() {
   const gymKarte = !gymTage ? '' : `
       <div class="chart-card">
         <h3>Trainingsvolumen</h3>
-        <div class="chart-legend"><div class="cl-item"><span class="cl-dot" style="background:#C2410C"></span>${is7D()||timeRange==='1m'?'pro Tag':ist1Y()?'pro Jahr':'pro Monat'}</div>${hlLegende('c-gym-vol|oe','Ø','#C2410C')}</div>
+        <div class="chart-legend"><div class="cl-item">${is7D()||timeRange==='1m'?'pro Tag':ist1Y()?'pro Jahr':'pro Monat'}</div>${hlLegende('c-gym-vol|oe','Ø','#F97316')}</div>
         <div class="chart-wrap"><canvas id="c-gym-vol"></canvas></div>
         <div class="stats-list diagramm-fuss">
           ${gymNGesamt ? `${statZeile('Total', fmtVol(gymKgGesamt))}
@@ -4235,7 +4228,7 @@ async function pgTraining() {
     ${pgBanner('Training')}
       <div class="chart-card">
         <h3>Laufstrecke</h3>
-        <div class="chart-legend"><div class="cl-item"><span class="cl-dot" style="background:#FB923C"></span>${is7D()||timeRange==='1m'?'pro Tag':ist1Y()?'pro Jahr':'pro Monat'}</div>${hlLegende('c-tot-strecke|oe','Ø','#FB923C')}</div>
+        <div class="chart-legend"><div class="cl-item">${is7D()||timeRange==='1m'?'pro Tag':ist1Y()?'pro Jahr':'pro Monat'}</div>${hlLegende('c-tot-strecke|oe','Ø','#FB923C')}</div>
         <div class="chart-wrap"><canvas id="c-tot-strecke"></canvas></div>
         <div class="stats-list diagramm-fuss">
           ${distGesamt!=null?`${statZeile(`Total`, `${zahl(distGesamt,1)} km`)}`:''}
@@ -4244,32 +4237,15 @@ async function pgTraining() {
           ${distGesamt!=null&&_fensterWochen?`${statZeile(`Ø pro Woche`, `${zahl(distGesamt/_fensterWochen,1)} km`)}`:''}
           ${istYoY() ? yoyZeilen([{ werte: yoyWerte(D, r => workoutData[r.date]?.distanceKm ?? null, 'summe') }], true) : ''}
           ${istYoY() ? '' : fussMehr('training',
-            (medianLauf!=null ? statZeile(medianLabel('pro Lauf'), `${zahl(medianLauf,1)} km`) : '')
-          + (distWkdAvg!=null ? statZeile(`Ø Wochentag (Mo–Fr)`, `${zahl(distWkdAvg,1)} km`) : '')
+            (distWkdAvg!=null ? statZeile(`Ø Wochentag (Mo–Fr)`, `${zahl(distWkdAvg,1)} km`) : '')
           + (distWkndAvg!=null ? statZeile(`Ø Wochenende (Sa–So)`, `${zahl(distWkndAvg,1)} km`) : ''))}
         </div>
       </div>
       ${gymKarte}
 
-      <div class="chart-card">
-        <h3>Trainingszeit</h3>
-        <div class="chart-legend"><div class="cl-item"><span class="cl-dot" style="background:#F97316"></span>${is7D()||timeRange==='1m'?'pro Tag':ist1Y()?'pro Jahr':'pro Monat'}</div>${hlLegende('c-tot-zeit|oe','Ø','#F97316')}</div>
-        <div class="chart-wrap"><canvas id="c-tot-zeit"></canvas></div>
-        <div class="stats-list diagramm-fuss">
-          ${minGesamt!=null?`${statZeile(`Total`, `${fmtMin(minGesamt)}`)}`:''}
-          ${(_jeMonat||ist1Y())&&oeZeitBalken!=null?statZeile(oeLabel(ist1Y()?'pro Jahr':'pro Monat'), `${fmtMin(oeZeitBalken)}`):''}
-          ${!istYoY()&&minGesamt!=null&&einheitenGesamt?statZeile(`Ø pro Lauf`, `${fmtMin(minGesamt/einheitenGesamt)}`):''}
-          ${minGesamt!=null&&_fensterWochen?`${statZeile(`Ø pro Woche`, `${fmtMin(minGesamt/_fensterWochen)}`)}`:''}
-          ${istYoY() ? yoyZeilen([{ werte: yoyWerte(D, r => workoutData[r.date]?.durationMin ?? null, 'summe') }], true) : ''}
-          ${istYoY() ? '' : fussMehr('training',
-            (minWeek!=null ? statZeile(`Ø Wochentag (Mo–Fr)`, `${fmtMin(minWeek)}`) : '')
-          + (minWknd!=null ? statZeile(`Ø Wochenende (Sa–So)`, `${fmtMin(minWknd)}`) : ''))}
-        </div>
-      </div>
-
     <div class="chart-card">
       <h3>Pace pro Training ${infoI('pace')}</h3>
-      <div class="chart-legend"><div class="cl-item"><span class="cl-line" style="background:#EA580C"></span>Pace</div>${hlLegende('c-tr-pace|oe','Ø','#EA580C')}</div>
+      <div class="chart-legend"><div class="cl-item">Pace</div>${hlLegende('c-tr-pace|oe','Ø','#EA580C')}</div>
       <div class="chart-wrap"><canvas id="c-tr-pace"></canvas></div>
       <!-- Die Durchschnittszeile (18.09.2026, auf Wunsch), aufgeklappt dazu der Median
            (09.11.2026). Wochentag/Wochenende sind beim Pace ganz entfallen. Ohne
@@ -4277,7 +4253,6 @@ async function pgTraining() {
       ${istYoY() ? `<div class="stats-list diagramm-fuss">${yoyZeilen([{ werte: yoyWerte(D, r => workoutData[r.date]?.avgSpeedKph > 0 ? paceFromSpeed(workoutData[r.date].avgSpeedKph) : null, 'mittel') }])}</div>`
         : oePace != null ? `<div class="stats-list diagramm-fuss">
         ${statZeile(oeLabel('pro Training'), `${fmtPace(oePace)} min/km`)}
-        ${fussMehr('training', statZeile(medianLabel('pro Training'), `${fmtPace(median(trendPace))} min/km`))}
       </div>` : ''}
     </div>
     ${!hasAny?noDataCard:''}
@@ -4298,44 +4273,6 @@ async function pgTraining() {
       const s = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].find(x => x >= roh) || 1000;
       return s * 60;
     })() : undefined;
-
-    zeichneDiagramm('c-tot-zeit',{__keys:_balkenKeys,__keyTyp:_balkenKeyTyp,
-      // Beschriftung in der Einheit der Achse. Balken ohne Training tragen keine
-      // Null – ein Balken der Hoehe 0 sagt das bereits, und im Monatsfenster
-      // stuenden sonst Dutzende Nullen auf der Grundlinie.
-      // Bei 12M, 24M und Y (auf Wunsch, 25.10.2026) auf GANZE Stunden gerundet: „12h"
-      // statt „11:42" – dort stehen viele bzw. sehr hohe Balken. Unter 60 min „<1h".
-      // In allen anderen Bereichen wie bisher genau (`stdMinLabel`: „1:37", „28'").
-      // Der genaue Wert steht immer im Tooltip und in der Fusszeile.
-      __werteFmt:v=>{
-        if(!v) return '';
-        if(!_zeitGerundet) return stdMinLabel(v/60);
-        return v<60 ? '<1h' : `${Math.round(v/60)}h`;
-      },
-      type:'bar',data:{labels:_balkenLabels,datasets:[
-      {label:'Laufzeit',data:_balkenZeit,backgroundColor:'rgba(249,115,22,.80)',borderRadius:BALKEN_RADIUS},
-      ...oeDatensatz('c-tot-zeit|oe', oeZeitBalken, '#F97316', _balkenLabels.length)
-    ]},options:{responsive:true,maintainAspectRatio:false,
-      // fmtMin schreibt ab einer Stunde "1h 25min", darunter "45 min" – unabhaengig
-      // davon, ob die Achse in Stunden oder Minuten beschriftet ist.
-      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,filter:nurMesswerte,callbacks:{
-        label:ctx=>{
-          if(ctx.raw==null)return null;
-          const t=fmtMin(ctx.raw);
-          // Monatsbalken (auf Wunsch, 14.09.2026, auch im Jahresvergleich): unter der
-          // Summe „Ø / Lauf", darunter wie bisher „Ø / Woche". Die Zeit teilt durch ALLE
-          // Einheiten – dieselbe Rechnung wie die Fusszeile „Ø pro Lauf".
-          if(_balkenKeyTyp!=='monat'&&_balkenKeyTyp!=='jahr')return t;
-          const mo=_balkenKeys[ctx.dataIndex], zeilen=[t];
-          const n=_proMonat[mo]?.einheiten;
-          if(n)zeilen.push(`Ø ${fmtMin(ctx.raw/n)} / Lauf`);
-          // Woche nur, wo es ein Fenster gibt (_monatsModus) – im Jahresvergleich nicht.
-          const w=_balkenKeyTyp==='jahr'?wochenImJahr(mo):_monatsModus?wochenImMonat(mo):null;
-          if(w)zeilen.push(`Ø ${fmtMin(ctx.raw/w)} / Woche`);
-          return zeilen.length>1?zeilen:t;
-        }}}},
-      scales:{x:achseX,y:{...achseY,
-        ticks:{...achseY.ticks,stepSize:_stundenSchritt,callback:v=>_zeitInH?`${Math.floor(v/60)}h`:Math.round(v)+' min'}}}}});
 
     zeichneDiagramm('c-tot-strecke',{__keys:_balkenKeys,__keyTyp:_balkenKeyTyp,
       // Ganze Kilometer, OHNE Einheit (auf Wunsch, 12.09.2026): ueber dem Balken
@@ -4370,9 +4307,17 @@ async function pgTraining() {
     const _inT = _balkenGym.some(v => v != null && v >= 1000);
     zeichneDiagramm('c-gym-vol',{__keys:_balkenKeys,__keyTyp:_balkenKeyTyp,
       __werteFmt:v=>v?(_inT?(v/1000).toFixed(1).replace('.0',''):String(Math.round(v))):'',
-      type:'bar',data:{labels:_balkenLabels,datasets:[
-      {label:'Trainingsvolumen',data:_balkenGym,backgroundColor:'rgba(194,65,12,.80)',borderRadius:BALKEN_RADIUS},
-      ...oeDatensatz('c-gym-vol|oe', oeGymBalken, '#C2410C', _balkenLabels.length)
+      // Verlauf wie FitTracks „Volumenentwicklung“ (auf Wunsch, 17.12.2026): Linie mit
+      // Flaeche, weisse Punkte mit farbigem Rand; Farbe = Tabfarbe Training (#F97316).
+      // Saeulen ohne Gym Session fehlen (null), die Linie verbindet die uebrigen.
+      type:'line',data:{labels:_balkenLabels,datasets:[
+      {label:'Trainingsvolumen',data:_balkenGym,borderColor:'#F97316',
+        backgroundColor:c=>{const a=c.chart.chartArea; if(!a) return 'rgba(249,115,22,.12)';
+          const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);
+          g.addColorStop(0,'rgba(249,115,22,.22)'); g.addColorStop(1,'rgba(249,115,22,0)'); return g;},
+        borderWidth:2.5,pointBackgroundColor:'#fff',pointBorderColor:'#F97316',pointBorderWidth:2,
+        pointRadius:5,tension:.35,fill:true,spanGaps:true},
+      ...oeDatensatz('c-gym-vol|oe', oeGymBalken, '#F97316', _balkenLabels.length)
     ]},options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,filter:nurMesswerte,callbacks:{
         label:ctx=>{
@@ -5241,7 +5186,7 @@ function vo2Abschnitt(D) {
   const html = `
     <div class="chart-card" style="margin-bottom:0">
       <h3>VO₂max-Verlauf ${infoI('vo2max')}</h3>
-      <div class="chart-legend"><div class="cl-item"><span class="cl-line" style="background:#D97706"></span>VO₂max</div>${hlLegende('c-vo2|ziel','Ziel','rgba(100,116,139,.55)')}${hlLegende('c-vo2|oe','Ø','#D97706')}</div>
+      <div class="chart-legend"><div class="cl-item">VO₂max</div>${hlLegende('c-vo2|ziel','Ziel','rgba(100,116,139,.55)')}${hlLegende('c-vo2|oe','Ø','#D97706')}</div>
       <div class="chart-wrap"><canvas id="c-vo2"></canvas></div>
       <div class="stats-list diagramm-fuss">
         ${istYoY()
@@ -5340,11 +5285,6 @@ function oeLabel(zusatz) {
   const basis = 'Ø ' + bereichKurz();
   return zusatz ? basis + ' · ' + zusatz : basis;
 }
-// Median-Zeile der ausgeklappten Fusszeile (auf Wunsch, 09.11.2026) – derselbe Aufbau
-// wie die Durchschnittszeile („Median 6M · pro Tag"). Der Median zeigt den typischen
-// Wert, wo einzelne Ausreisser (kurze Nacht, Erholungslauf, ein langer Lauf) den Ø
-// verziehen. Nur in Ruhepuls & HRV, Schlafdauer, Laufstrecke und Pace.
-function medianLabel(zusatz) { return 'Median ' + bereichKurz() + ' · ' + zusatz; }
 function median(werte) { return _ebQuantil(werte, .5); }
 // Kurzname des aktuellen Bereichs – fuer Pille und Durchschnittszeile: „7T", „YoY", „2025".
 function bereichKurz() {

@@ -59,6 +59,12 @@ Ohne Parameter läuft die App wie bisher allein.
   Ø pro Gym Session, Gym Sessions (+ Jahresvergleich). Ohne FitTrack-Daten (eigenständig
   installiertes HCC) entfällt die Karte. `storage`-Ereignis auf `ft_workouts` → Tab Training
   neu. `fmtVol` wie in FitTrack (ab 1000 kg Tonnen).
+- **hcc-v260 (17.12.2026, Leonard-Wünsche):** Trainingsvolumen als Verlauf wie FitTracks
+  „Volumenentwicklung“ (Linie mit Fläche, weiße Punkte, `spanGaps`) in der Tabfarbe #F97316.
+  Karte „Trainingszeit“ entfernt (Diagramm `c-tot-zeit`). Legenden im Tab Training ohne
+  Farbsymbol der Datenreihe (Text „pro Tag“/„Pace“/„VO₂max“ bleibt, Ø/Ziel-Schalter behalten
+  ihre Linie). ALLE Median-Zeilen der Diagramm-Fußzeilen entfernt (Ruhepuls & HRV,
+  Schlafdauer, Laufstrecke, Pace; `medianLabel` weg) — Median in Einblick-Texten bleibt.
 - **Tableiste im Transparenzmodus (hcc-v257):** `html.glas #bottom-nav` 1:1 wie FitTrack
   (12-%-Weiss, Linie 22 %, Symbole/Schrift 70 %, aktiv weiss).
 - **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),
