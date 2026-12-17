@@ -65,6 +65,12 @@ Ohne Parameter läuft die App wie bisher allein.
   Farbsymbol der Datenreihe (Text „pro Tag“/„Pace“/„VO₂max“ bleibt, Ø/Ziel-Schalter behalten
   ihre Linie). ALLE Median-Zeilen der Diagramm-Fußzeilen entfernt (Ruhepuls & HRV,
   Schlafdauer, Laufstrecke, Pace; `medianLabel` weg) — Median in Einblick-Texten bleibt.
+- **hcc-v261 (17.12.2026, Leonard-Wünsche):** Legenden im Tab Training enthalten nur noch die
+  Schalter (Ø, Ziel) — keine Einträge für die Datenreihe. Trainingsvolumen-Punkte wie Pace
+  (gefüllt, Radius 3). „Pace pro Training“ zeigt je Zeiteinheit der Zeitleiste EINEN Punkt
+  (Tag bei 7T/1M, Monat ab 3M, Jahr bei Y; Mittel der Einheiten, Schlüssel = Datumsanfang),
+  Ø-Linie = `oePace` wie die Fußzeile. Karte „Ziele“: Wochenangabe („KW 51“/„vor 2 W“) als Kopie
+  rechts im Abschnittskopf ohne Pille, Original `.zw-kw.titel-aussen` unsichtbar im Raster.
 - **Tableiste im Transparenzmodus (hcc-v257):** `html.glas #bottom-nav` 1:1 wie FitTrack
   (12-%-Weiss, Linie 22 %, Symbole/Schrift 70 %, aktiv weiss).
 - **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),

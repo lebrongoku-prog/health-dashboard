@@ -4100,7 +4100,6 @@ async function pgTraining() {
   // Reihenfolge die Grundlage für das Pace-Diagramm.
   const _healthDates=new Set(D.map(r=>r.date));
   const trainDates=Object.keys(workoutData).filter(d=>_healthDates.has(d)).sort();
-  const trendLabels=trainDates.map(tagLabel);   // je Trainingstag: Wochentag + Datum
   // Pace ausschliesslich aus `Speed (km/h)` des Workout-Sheets (Wunsch 05.09.2026):
   // Strecke UND Pace stammen damit aus derselben Messung.
   const trendPace=trainDates.map(d=>{
@@ -4205,7 +4204,7 @@ async function pgTraining() {
   const gymKarte = !gymTage ? '' : `
       <div class="chart-card">
         <h3>Trainingsvolumen</h3>
-        <div class="chart-legend"><div class="cl-item">${is7D()||timeRange==='1m'?'pro Tag':ist1Y()?'pro Jahr':'pro Monat'}</div>${hlLegende('c-gym-vol|oe','Ø','#F97316')}</div>
+        <div class="chart-legend">${hlLegende('c-gym-vol|oe','Ø','#F97316')}</div>
         <div class="chart-wrap"><canvas id="c-gym-vol"></canvas></div>
         <div class="stats-list diagramm-fuss">
           ${gymNGesamt ? `${statZeile('Total', fmtVol(gymKgGesamt))}
@@ -4228,7 +4227,7 @@ async function pgTraining() {
     ${pgBanner('Training')}
       <div class="chart-card">
         <h3>Laufstrecke</h3>
-        <div class="chart-legend"><div class="cl-item">${is7D()||timeRange==='1m'?'pro Tag':ist1Y()?'pro Jahr':'pro Monat'}</div>${hlLegende('c-tot-strecke|oe','Ø','#FB923C')}</div>
+        <div class="chart-legend">${hlLegende('c-tot-strecke|oe','Ø','#FB923C')}</div>
         <div class="chart-wrap"><canvas id="c-tot-strecke"></canvas></div>
         <div class="stats-list diagramm-fuss">
           ${distGesamt!=null?`${statZeile(`Total`, `${zahl(distGesamt,1)} km`)}`:''}
@@ -4245,7 +4244,7 @@ async function pgTraining() {
 
     <div class="chart-card">
       <h3>Pace pro Training ${infoI('pace')}</h3>
-      <div class="chart-legend"><div class="cl-item">Pace</div>${hlLegende('c-tr-pace|oe','Ø','#EA580C')}</div>
+      <div class="chart-legend">${hlLegende('c-tr-pace|oe','Ø','#EA580C')}</div>
       <div class="chart-wrap"><canvas id="c-tr-pace"></canvas></div>
       <!-- Die Durchschnittszeile (18.09.2026, auf Wunsch), aufgeklappt dazu der Median
            (09.11.2026). Wochentag/Wochenende sind beim Pace ganz entfallen. Ohne
@@ -4308,15 +4307,14 @@ async function pgTraining() {
     zeichneDiagramm('c-gym-vol',{__keys:_balkenKeys,__keyTyp:_balkenKeyTyp,
       __werteFmt:v=>v?(_inT?(v/1000).toFixed(1).replace('.0',''):String(Math.round(v))):'',
       // Verlauf wie FitTracks „Volumenentwicklung“ (auf Wunsch, 17.12.2026): Linie mit
-      // Flaeche, weisse Punkte mit farbigem Rand; Farbe = Tabfarbe Training (#F97316).
+      // Flaeche, Punkte wie im Pace-Diagramm (gefuellt, Radius 3); Farbe = Tabfarbe (#F97316).
       // Saeulen ohne Gym Session fehlen (null), die Linie verbindet die uebrigen.
       type:'line',data:{labels:_balkenLabels,datasets:[
       {label:'Trainingsvolumen',data:_balkenGym,borderColor:'#F97316',
         backgroundColor:c=>{const a=c.chart.chartArea; if(!a) return 'rgba(249,115,22,.12)';
           const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);
           g.addColorStop(0,'rgba(249,115,22,.22)'); g.addColorStop(1,'rgba(249,115,22,0)'); return g;},
-        borderWidth:2.5,pointBackgroundColor:'#fff',pointBorderColor:'#F97316',pointBorderWidth:2,
-        pointRadius:5,tension:.35,fill:true,spanGaps:true},
+        borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#F97316',tension:.35,fill:true,spanGaps:true},
       ...oeDatensatz('c-gym-vol|oe', oeGymBalken, '#F97316', _balkenLabels.length)
     ]},options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,filter:nurMesswerte,callbacks:{
@@ -4333,15 +4331,12 @@ async function pgTraining() {
 
   // ── Pace pro Training ──
   {
-    const _hasP=trainDates.length>0&&trendPace.some(v=>v!=null);
-    // 1Y: je Jahr EIN Punkt – das Mittel der Einheiten dieses Jahres. Ueber den ganzen
-    // Bestand stuenden sonst Hunderte Punkte je Training nebeneinander.
-    const _paceJahr=ist1Y()&&_hasP;
-    const _paceJahrWerte=_paceJahr?tKeys.map(j=>mittelArr(trainDates.map((d,i)=>d.slice(0,4)===j?trendPace[i]:null))):null;
-    const _paceLabels=_paceJahr?tL:_hasP?trendLabels:tL;
-    const _paceKeys=_paceJahr?tKeys:_hasP?trainDates:tKeys;
-    const _paceKeyTyp=_paceJahr?tKeyTyp:_hasP?'tag':tKeyTyp;
-    const _paceData=_paceJahr?_paceJahrWerte:_hasP?trendPace:tL.map(()=>null);
+    // Je Zeiteinheit der Zeitleiste EIN Punkt wie bei den uebrigen Diagrammen (auf Wunsch,
+    // 17.12.2026; vorher je Lauf): Tag bei 7T/1M, Monat ab 3M, Jahr bei Y – das Mittel der
+    // Einheiten dieser Saeule. Der Schluessel ist ein Datumsanfang ('JJJJ', 'JJJJ-MM', Tag).
+    const _paceLabels=tL, _paceKeys=tKeys, _paceKeyTyp=tKeyTyp;
+    const _paceData=tKeys.map(k=>mittelArr(trainDates.map((d,i)=>d.slice(0,k.length)===k?trendPace[i]:null)));
+    const _hasP=_paceData.some(v=>v!=null);
     const _pMin=_hasP?Math.floor(Math.min(..._paceData.filter(v=>v!=null))*0.97*10)/10:4;
     const _pMax=_hasP?Math.ceil(Math.max(..._paceData.filter(v=>v!=null))*1.03*10)/10:8;
     zeichneDiagramm('c-tr-pace',{__keys:_paceKeys,__keyTyp:_paceKeyTyp,
@@ -4351,13 +4346,15 @@ async function pgTraining() {
       // Violett, die Farbe des Schlaf-Tabs). #EA580C ist dunkler als Trainingszeit
       // (#F97316) und Laufstrecke (#FB923C) und roeter als VO2max (#D97706).
       {label:'Pace [min/km]',data:_paceData,borderColor:'#EA580C',backgroundColor:'rgba(234,88,12,.08)',tension:.3,fill:true,pointRadius:3,pointBackgroundColor:'#EA580C',spanGaps:true},
-      ...oeDatensatz('c-tr-pace|oe', mittelArr(_paceData), '#EA580C', _paceLabels.length)
+      // Ø-Linie = Mittel ueber die EINHEITEN (oePace), derselbe Wert wie die Fusszeile –
+      // nicht das Mittel der Monatspunkte.
+      ...oeDatensatz('c-tr-pace|oe', oePace, '#EA580C', _paceLabels.length)
     ]},options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,filter:nurMesswerte,callbacks:{label:ctx=>{
         if(ctx.raw==null)return null;
         return `Pace: ${fmtPace(ctx.raw)} min/km`;
       }}}},
-      scales:{x:_paceJahr?achseX:{...achseX,ticks:{...achseX.ticks,maxRotation:45,minRotation:30}},
+      scales:{x:achseX,
         y:{...achseY,min:_pMin,max:_pMax,
           ticks:{...achseY.ticks,callback:v=>fmtPace(v)}}}}});
   }
@@ -5186,7 +5183,7 @@ function vo2Abschnitt(D) {
   const html = `
     <div class="chart-card" style="margin-bottom:0">
       <h3>VO₂max-Verlauf ${infoI('vo2max')}</h3>
-      <div class="chart-legend"><div class="cl-item">VO₂max</div>${hlLegende('c-vo2|ziel','Ziel','rgba(100,116,139,.55)')}${hlLegende('c-vo2|oe','Ø','#D97706')}</div>
+      <div class="chart-legend">${hlLegende('c-vo2|ziel','Ziel','rgba(100,116,139,.55)')}${hlLegende('c-vo2|oe','Ø','#D97706')}</div>
       <div class="chart-wrap"><canvas id="c-vo2"></canvas></div>
       <div class="stats-list diagramm-fuss">
         ${istYoY()
@@ -5565,6 +5562,15 @@ function _kartenTitelAussen(root) {
       h.textContent = titel.textContent;
       kopf.append(h);
       titel.classList.add('titel-aussen');
+      // Wochenangabe („KW 51“, „vor 2 W“) wie bei den übrigen Karten rechts im Kopf, ohne
+      // Pille (17.12.2026, Leonard-Wunsch). Kopie; das Original hält im Raster unsichtbar
+      // seinen Platz, damit die Spalte der Zahlen darunter gleich breit bleibt.
+      const kw = karte.querySelector('.zw-kw');
+      if (kw) {
+        const b = kw.querySelector('.scope-badge');
+        if (b) kopf.append(b.cloneNode(true));
+        kw.classList.add('titel-aussen');
+      }
     } else kopf.append(titel);
     // Legende rechts neben den Titel (17.12.2026, Leonard-Wunsch), Zeitraum bzw. Bezug
     // ganz nach rechts. Reicht der Platz nicht, kürzt die CSS die Legendentexte („…").

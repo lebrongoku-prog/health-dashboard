@@ -1301,7 +1301,7 @@ html.eingebettet .welt-schalter { top: 18px; }
 }
 .hcc-abschnitt-kopf .info-i { background: rgba(255,255,255,.22); color: #fff; border: none; text-transform: none; letter-spacing: 0; }
 .hcc-abschnitt-kopf .info-tt { text-transform: none; letter-spacing: 0; font-weight: 400; }
-.zw-titel.titel-aussen { visibility: hidden; }
+.zw-titel.titel-aussen, .zw-kw.titel-aussen { visibility: hidden; }
 /* Tableiste im Transparenzmodus durchsichtig — 1:1 wie FitTrack (17.12.2026, Leonard-Wunsch). */
 html.glas #bottom-nav {
   background: rgba(255,255,255,.12);
