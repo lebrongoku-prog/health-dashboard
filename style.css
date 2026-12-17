@@ -190,14 +190,17 @@ body.theme-training   { --tab-color: #F97316; }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 6px 4px 18px;
+  /* Seitlich 2px (vorher 4): mit den 12px der `.screen` steht das Symbol links und der
+     letzte Knopf rechts 14px vom Rand — wie in FitTrack. */
+  padding: 6px 2px 18px;
   background: transparent !important;
 }
 /* Tab-Symbol statt Tabname (auf Wunsch, 13.11.2026): das Symbol der Tableiste, 20 %
    grösser (24 → 28.8 px), weiss auf dem Tab-Verlauf. */
 .pg-banner-symbol { margin: 0; display: flex; line-height: 0; }
 .pg-banner-symbol svg {
-  width: 28.8px; height: 28.8px;
+  /* 38.4px wie FitTracks `.ph-tab-ic` (17.12.2026, Leonard-Wunsch; vorher 28.8). */
+  width: 38.4px; height: 38.4px;
   stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
   fill: none;
 }
@@ -211,14 +214,16 @@ body.theme-training   { --tab-color: #F97316; }
      der Banner dort niedriger und die erste Karte stünde höher als in der Übersicht. */
   min-height: 38px;
 }
+/* Seit 17.12.2026 (Leonard-Wunsch) 1:1 wie FitTracks `.ph-gear`: 38 × 38, Radius 12, 18-%-Weiss,
+   kein Rand, keine Unschärfe — beim Wechsel zwischen den Welten darf kein Unterschied sichtbar
+   sein. Vorher: 16-%-Weiss mit 30-%-Rand, Radius 11, `backdrop-filter`. */
 .pg-act {
   width: 38px; height: 38px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   font-size: 18.7px; line-height: 1; font-family: inherit;
-  background: rgba(255,255,255,0.16);
-  border: 1px solid rgba(255,255,255,0.30);
-  border-radius: 11px; cursor: pointer;
-  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  background: rgba(255,255,255,0.18);
+  border: none; padding: 0;
+  border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 /* Icon-Knoepfe druecken sich staerker als Flaechenknoepfe – so haelt es FitTrack
    bei seinem runden `.ph-gear` ebenfalls. */
@@ -1123,7 +1128,7 @@ h5,
 
 /* Zahnrad der Übersicht (zur Einstellungen-Seite). */
 .pg-act.einst-act svg{
-  width:20px;height:20px;fill:none;
+  width:19px;height:19px;fill:none;
   stroke:#fff;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round;
 }
@@ -1131,8 +1136,8 @@ h5,
    Zahnrad (Symbol aus FitTrack). Eingeschaltet traegt der Knopf eine hellere Flaeche,
    wie `#glas-btn[aria-pressed="true"]` dort. */
 .pg-act.glas-toggle svg{
-  width:20px;height:20px;fill:none;
-  stroke:#fff;stroke-width:1.7;stroke-linejoin:round;
+  width:19px;height:19px;fill:none;
+  stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
 }
 /* Halb transparent: leicht aufgehellt, ganz transparent: deutlich. */
 .pg-act.glas-toggle[aria-pressed="mixed"]{background:rgba(255,255,255,.28)}

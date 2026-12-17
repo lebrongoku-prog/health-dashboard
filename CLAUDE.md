@@ -27,6 +27,13 @@ Ohne Parameter läuft die App wie bisher allein.
   (`calc(Npx / var(--skala))`). Caption → Etikett, Label → Nebentext, Body und Grundschrift →
   Text, Title → Kartentitel, KPI-Zahl 41. Nicht umgestellt: Symbol-Knöpfe, Zeitleiste,
   Chart.js. Neue Schriftgrössen nur noch über diese Stufen.
+- **Titelzeile wie FitTrack (hcc-v256, für beide Betriebsarten):** `.pg-act` 1:1 wie FitTracks
+  `.ph-gear` (38 × 38, Radius 12, 18-%-Weiss, kein Rand, keine Unschärfe, Symbole 19px, Zahnrad
+  von FitTrack), Tab-Symbol 38.4px, Übersicht = FitTracks Haus (auch `#bottom-nav`), Banner
+  seitlich 2px (Symbol und letzter Knopf 14px vom Rand).
+- **Transparenzmodus gemeinsam (hcc-v256):** eingebettet `GLAS_KEY = 'ft_glas'` (FitTracks Wert,
+  gemeinsamer Speicher); Umschalten schickt 'glas' {stufe} an FitTrack und umgekehrt. Beim
+  Empfang mit der ANGEZEIGTEN Stufe vergleichen (Klassen), nicht mit dem Speicher.
 - **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),
   jeder Tabwechsel (Wisch an der 50-%-Schwelle oder Tableiste) blendet die Tableiste aus.
 - GEMESSEN (in FitTrack, Preset mobile, Prüfstand-Daten): Text 18 / Titel 19 / Tableiste 13 auf dem

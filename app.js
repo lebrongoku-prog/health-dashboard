@@ -5182,7 +5182,8 @@ const GLAS_SYMBOL = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="
 // 13.11.2026 (auf Wunsch) stehen sie statt der Tabnamen im Banner; wer ein Symbol
 // ändert, ändert es an beiden Stellen.
 const TAB_SYMBOL = {
-  'Übersicht': '<path d="M3 12 12 4l9 8v8a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/>',
+  // Haus wie in FitTrack (17.12.2026, Leonard-Wunsch) — auch in `index.html` (#bottom-nav).
+  'Übersicht': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
   'Herz':      '<path d="M12 21s-7-4.5-9.5-9C1 9 2.5 5 6.5 5c2 0 3.5 1 5.5 3.5C14 6 15.5 5 17.5 5c4 0 5.5 4 4 7-2.5 4.5-9.5 9-9.5 9Z"/>',
   'Schlaf':    '<path d="M20 14.5A8 8 0 1 1 9.5 4c0 5.5 4.5 10 10.5 10.5Z"/>',
   'Training':  '<path d="M3 13c2-4 5-4 7 0s5 4 7 0 4-2 4-2"/>'
@@ -5191,7 +5192,7 @@ function pgBanner(title){
   // Zahnrad NUR in der Uebersicht, in der durchscheinenden Optik der uebrigen `.pg-act`.
   const einst = _currentRenderingTab === 'overview'
     ? `<button class="pg-act einst-act" title="Einstellungen" aria-label="Einstellungen">
-         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.7-1.3-1.8-3.1-2 .8a7.7 7.7 0 0 0-2.6-1.5L14.4 3h-3.6l-.3 2.4a7.7 7.7 0 0 0-2.6 1.5l-2-.8-1.8 3.1 1.7 1.3a7.7 7.7 0 0 0 0 3l-1.7 1.3 1.8 3.1 2-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.4h3.6l.3-2.4a7.7 7.7 0 0 0 2.6-1.5l2 .8 1.8-3.1Z"/></svg>
+         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
        </button>`
     : '';
   // Der Transparenz-Knopf steht seit 09.11.2026 (auf Wunsch) ebenfalls NUR in der
@@ -6147,7 +6148,11 @@ document.body.addEventListener('keydown', (e) => {
 // ohne Kartenfläche (zusätzlich `glas-voll`). `glasAktiv()` heisst „Stufe 1 oder 2" –
 // helle Datenfarben und weisse Schrift gelten in beiden. Der gespeicherte Wert '1'
 // aus der Zeit mit zwei Zuständen ist Stufe 1.
-const GLAS_KEY = 'hcc_glas';
+// Eingebettet in FitTrack (17.12.2026, Leonard-Wunsch „Transparenzmodus für beide Welten"):
+// dieselbe Einstellung wie FitTrack. Gleicher Ursprung = gemeinsamer Speicher, also einfach
+// FitTracks Schlüssel `ft_glas` (gleiche Stufen 0/1/2). Wechsel während beide offen sind
+// laufen zusätzlich als Nachricht 'glas' hin und her (siehe unten). Allein: `hcc_glas`.
+const GLAS_KEY = EINGEBETTET ? 'ft_glas' : 'hcc_glas';
 function glasStufe() {
   try { const v = +localStorage.getItem(GLAS_KEY); return v === 1 || v === 2 ? v : 0; } catch (_) { return 0; }
 }
@@ -6171,6 +6176,7 @@ function glasUmschalten() {
   const umschalten = () => {
     try { localStorage.setItem(GLAS_KEY, String((glasStufe() + 1) % 3)); } catch (_) {}
     applyGlasModus();
+    anFitTrack({ fittrack: 'glas', stufe: glasStufe() });
     // Neu aufbauen, OHNE Aufbau-Animation – die Daten aendern sich nicht.
     _navSliding = true;
     try { _refreshAfterStateChange(); } finally { _navSliding = false; }
@@ -6180,6 +6186,19 @@ function glasUmschalten() {
     if (vt && vt.ready) vt.ready.catch(() => {});
   } else umschalten();
 }
+// FitTrack hat die Stufe umgeschaltet (dort getippt) → hier übernehmen, ohne Überblendung
+// (die Health-Welt ist dabei verdeckt). Nur bei echter Änderung, damit nichts hin- und herläuft.
+if (EINGEBETTET) window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || e.source !== window.parent) return;
+  const d = e.data || {};
+  // Verglichen wird mit der ANGEZEIGTEN Stufe: der Speicher ist gemeinsam und steht schon neu.
+  const h = document.documentElement.classList;
+  if (d.fittrack !== 'glas' || ![0, 1, 2].includes(d.stufe) || d.stufe === (h.contains('glas-voll') ? 2 : h.contains('glas') ? 1 : 0)) return;
+  try { localStorage.setItem(GLAS_KEY, String(d.stufe)); } catch (_) {}
+  applyGlasModus();
+  _navSliding = true;
+  try { _refreshAfterStateChange(); } finally { _navSliding = false; }
+});
 
 // Hellere Datenfarben auf dem Schleier (auf Wunsch): jede Farbe wird zu einem Teil mit
 // Weiss gemischt, die Deckkraft bleibt. Rot bleibt rot, Blau blau – nur heller, damit
