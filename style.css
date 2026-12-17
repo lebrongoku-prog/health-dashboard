@@ -387,7 +387,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
   background: color-mix(in srgb, var(--card) 78%, transparent);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
   color: var(--txt);
   font-family: inherit; font-weight: 700; letter-spacing: .01em;
@@ -417,7 +417,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
   background: color-mix(in srgb, var(--card) 78%, transparent);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
   cursor: pointer; font-family: inherit;
   /* Ursprung an der Ecke, an der er klebt — sonst wanderte er beim Schrumpfen
@@ -435,6 +435,9 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 /* PFLICHT, siehe `hidden`-Gotcha: die display-Regel oben schlaegt das Attribut sonst. */
 .zl-ausklapp[hidden] { display: none; }
 #zeitleiste.passiv .zl-ausklapp { transform: scale(0.7); opacity: .5; }
+/* FORM (17.12.2026, Leonard-Wunsch): Knöpfe der Leiste und die Auswahl als abgerundete
+   Rechtecke wie FitTracks Seitenschalter – 12px wie `.seg-toggle`, Chips der Auswahl 9px wie
+   `.seg-btn` (vorher Kapseln, 999px bzw. Auswahl 18px). */
 /* Pille und Pfeile teilen dieselbe durchscheinende Flaeche: sie liegen mal auf dem
    farbigen Tab-Hintergrund, mal auf einer Karte — deckend wirkten sie wie ein
    Fremdkoerper, ganz ohne Flaeche waeren sie auf hellen Karten unlesbar. */
@@ -451,12 +454,12 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 }
 .zl-pille {
   min-width: 100px; padding: 0 1.32rem;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 1.14rem; font-weight: 700;
   letter-spacing: .01em;
 }
 #zeitleiste .nav-arrow {
-  width: 56px; border-radius: 999px;
+  width: 56px; border-radius: 12px;
   font-size: 1.62rem; color: var(--txt2);
 }
 /* Diese Regel macht das Verblassen in der Zeitleiste – sie schlaegt die allgemeine
@@ -482,7 +485,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   max-width: 100%;
   padding: 6px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--card) 82%, transparent);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid var(--border);
@@ -490,7 +493,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 }
 .zl-opt {
   height: 34px; padding: 0 .55rem;
-  border-radius: 999px;
+  border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--txt2);
@@ -530,7 +533,7 @@ body.nav-weg #zeitleiste { bottom: calc(var(--safe-b) + 8px); }
 .zl-jahre { display: contents; }
 .zl-yoy, .zl-jahr {
   height: 34px; padding: 0 .75rem;
-  border-radius: 999px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--txt);

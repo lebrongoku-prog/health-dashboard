@@ -76,6 +76,9 @@ Ohne Parameter läuft die App wie bisher allein.
   rechts im Kopf. Kein Infofeld mehr bei „Pace pro Training“ und „VO₂max“ (vorher „VO₂max-Verlauf“).
   Linienstärke überall wie „Ruhepuls & HRV“: Datenlinien Chart.js-Standard 3px (Trainingsvolumen
   hatte 2.5), Ø/Ziel 1.5px — neue Diagramme setzen `borderWidth` nicht.
+- **hcc-v263 (17.12.2026, Leonard-Wunsch):** Zeitleiste in der Form von FitTracks Seitenschalter:
+  Heute, Pfeile, Pille, Ausklapp-Knopf und die aufklappbare Auswahl mit 12px Ecken (vorher
+  Kapseln bzw. 18px), Chips der Auswahl (Bereiche, YoY, Jahre) 9px wie `.seg-btn`.
 - **Tableiste im Transparenzmodus (hcc-v257):** `html.glas #bottom-nav` 1:1 wie FitTrack
   (12-%-Weiss, Linie 22 %, Symbole/Schrift 70 %, aktiv weiss).
 - **Wischen wie FitTrack:** `#tab-container` ohne Schwung (`-webkit-overflow-scrolling: auto`),
